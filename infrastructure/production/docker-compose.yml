@@ -1,0 +1,122 @@
+# The app on a server on the internet. See ../../docs/online-zetten.md.
+name: petfeeder-online
+
+x-safe: &safe
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  # The only part that the internet can reach. Takes care of the HTTPS certificate by itself.
+  web:
+    <<: *safe
+    build:
+      context: ../../frontend
+      args:
+        VITE_KEYCLOAK_URL: https://${APP_DOMAIN:?Run setup.sh first}/auth
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Run setup.sh first}
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 256m
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks: [front]
+    depends_on: [api, keycloak]
+
+  api:
+    <<: *safe
+    build: ../../backend
+    environment:
+      ConnectionStrings__Database: Data Source=/data/petfeeder.db
+      Photos__Directory: /data/photos
+      Push__KeyFile: /data/push-keys.json
+      Push__Subject: mailto:${ADMIN_EMAIL}
+      Auth__Issuer: https://${APP_DOMAIN}/auth/realms/petfeeder
+      # Inside the server the API asks Keycloak directly, without HTTPS.
+      Auth__MetadataAddress: http://keycloak:8080/auth/realms/petfeeder/.well-known/openid-configuration
+      Auth__RequireHttps: "false"
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 512m
+    volumes:
+      - api-data:/data
+    networks: [front]
+
+  keycloak:
+    <<: *safe
+    build:
+      context: ..
+      dockerfile: production/keycloak/Dockerfile
+      args:
+        APP_DOMAIN: ${APP_DOMAIN}
+    environment:
+      KC_DB_URL: jdbc:postgresql://keycloak-db/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run setup.sh first}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run setup.sh first}
+      # For the administrator, through the tunnel. The realm of the app has its own public address.
+      KC_HOSTNAME: http://localhost:8190/auth
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+    cap_drop: [ALL]
+    mem_limit: 1g
+    ports:
+      # Only for the administrator, through an SSH tunnel.
+      - "127.0.0.1:8190:8080"
+    networks: [front, login-db]
+    depends_on:
+      keycloak-db: { condition: service_healthy }
+
+  keycloak-db:
+    <<: *safe
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "keycloak"]
+      interval: 5s
+      retries: 20
+    mem_limit: 256m
+    volumes:
+      - keycloak-db:/var/lib/postgresql/data
+    networks: [login-db]
+
+  # Every day an encrypted copy of all data in ./backups.
+  backup:
+    <<: *safe
+    build: ./backup
+    environment:
+      BACKUP_KEY: ${BACKUP_KEY:?Run setup.sh first}
+      PGPASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    mem_limit: 256m
+    volumes:
+      - api-data:/data
+      - ./backups:/backups
+    networks: [login-db]
+    depends_on:
+      # The API goes first, so the volume belongs to its user.
+      api: { condition: service_started }
+      keycloak-db: { condition: service_healthy }
+
+networks:
+  front:
+  login-db:
+    internal: true
+
+volumes:
+  caddy-data:
+  api-data:
+  keycloak-db:

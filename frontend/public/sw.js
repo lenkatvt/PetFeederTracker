@@ -30,8 +30,8 @@ self.addEventListener("fetch", (event) => {
   if (APP.files.length === 0 || request.method !== "GET" || origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    // Only the pages of the app. The login check has a page of its own.
-    if (!pathname.includes(".") && !pathname.startsWith("/api/")) {
+    // Only the pages of the app. The login check has a page of its own, and online the login server is under /auth.
+    if (!pathname.includes(".") && !/^\/(api|auth)\//.test(pathname)) {
       event.respondWith(networkFirst(request.url, "/"));
     }
   } else if (pathname.startsWith("/assets/")) {

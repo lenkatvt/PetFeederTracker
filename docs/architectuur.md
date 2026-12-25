@@ -14,7 +14,7 @@ Browser (React-PWA)
 
 - Eén API en één database. Geen microservices en geen RabbitMQ: één klein team en weinig gebruikers.
 - De frontend toont en verzamelt; de backend beslist (rechten, status, dubbel voederen).
-- Lokaal draait Keycloak nu op `http://localhost:8190`, zonder `/auth`. Dat pad komt er bij Docker Compose.
+- Lokaal draait Keycloak nu op `http://localhost:8190`, zonder `/auth`. Online staat het onder `/auth`.
 
 ## 2. Mappenstructuur
 
@@ -221,7 +221,9 @@ Dit vraagt een server die altijd aanstaat, en op iPhone een geïnstalleerde app 
 | "Friends" toont de mensen uit je groepen, zonder vriendschapsverzoeken | Bij groepen |
 | Locatiegegevens uit foto's verwijderen | Eerste versie |
 
-## 11. Hosting (keuze in fase 6)
+## 11. Hosting
+
+Gekozen: Oracle Always Free, zie [ADR 10](adr/0010-online-op-oracle-always-free.md). De vergelijking:
 
 | Optie | Werkt als jouw pc uit is | Keycloak past | Opmerking |
 |---|---|---|---|

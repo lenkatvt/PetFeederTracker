@@ -27,3 +27,8 @@ coverage/
 
 # The private key for notifications
 push-keys.json
+
+# Back-ups of the online app
+infrastructure/production/backups/
+*.age
+petfeeder-backup.key

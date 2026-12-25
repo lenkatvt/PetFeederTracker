@@ -5,7 +5,8 @@ Zie wie welk dier al eten gaf, en wat er nog moet gebeuren.
 Klaar: inloggen, profiel en instellingen, dieren beheren, voedingsschema's, voedingen registreren, het dashboard, groepen, meldingen en offline gebruik.
 
 - [Architectuur](docs/architectuur.md), [testronde](docs/testronde.md), [huisstijl](docs/design/huisstijl.md), [beslissingen](docs/adr) en [woordenlijst](GLOSSARY.md)
-- `backend/`: ASP.NET Core API met SQLite. `frontend/`: React. `infrastructure/`: lokale Docker-opstelling.
+- `backend/`: ASP.NET Core API met SQLite. `frontend/`: React. `infrastructure/`: Docker, lokaal en in `production/` voor online.
+- [De app online zetten](docs/online-zetten.md)
 
 ## Lokaal starten
 

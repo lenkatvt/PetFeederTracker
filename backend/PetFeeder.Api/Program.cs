@@ -21,6 +21,7 @@ builder.Services.AddControllers()
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddTokenAuthentication(builder.Configuration);
+builder.Services.AddUserRateLimit(builder.Configuration.GetValue("RateLimit:RequestsPerMinute", 300));
 builder.Services.AddDbContext<PetFeederDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Database")));
 builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
@@ -68,6 +69,7 @@ using (var scope = app.Services.CreateScope())
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();

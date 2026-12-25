@@ -1,0 +1,11 @@
+# Only the source of the API. Local data and secrets must never end up in an image.
+**
+!Directory.Build.props
+!PetFeeder.Api/**
+**/bin
+**/obj
+**/photos
+**/http
+**/*.db*
+**/push-keys.json
+**/appsettings.Development.json
