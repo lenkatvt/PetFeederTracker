@@ -44,6 +44,16 @@ public class FeedingTest
         Assert.Equal(expected, days.Includes(new DateOnly(2026, 12, dayOfDecember2026)));
 
     [Fact]
+    public void WeekdaysShouldConvertToSeparateDaysFromMonday()
+    {
+        var days = new[] { DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Monday }.ToWeekdays();
+
+        Assert.Equal(Weekdays.Monday | Weekdays.Sunday, days);
+        Assert.Equal([DayOfWeek.Monday, DayOfWeek.Sunday], days.ToDays());
+        Assert.Equal(Weekdays.EveryDay, Weekdays.EveryDay.ToDays().ToWeekdays());
+    }
+
+    [Fact]
     public void ScheduleShouldHoldItsMoments()
     {
         var details = Morning with { Notes = " Warm water ", AssignedUserId = _user };

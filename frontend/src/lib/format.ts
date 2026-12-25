@@ -1,3 +1,5 @@
+import { DAYS, type Day, type FoodUnit } from "@/model/feeding";
+
 type Locale = "nl" | "en";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -45,4 +47,34 @@ export function formatWeight(grams: number, locale: Locale) {
     unit: inKilograms ? "kilogram" : "gram",
     maximumFractionDigits: 3,
   }).format(inKilograms ? grams / 1000 : grams);
+}
+
+/** A Monday, to get the names of the days. */
+const A_MONDAY = new Date(2024, 0, 1);
+
+export function formatDay(day: Day, locale: Locale, length: "short" | "long") {
+  const date = new Date(A_MONDAY);
+  date.setDate(date.getDate() + DAYS.indexOf(day));
+  return new Intl.DateTimeFormat(locale, { weekday: length }).format(date);
+}
+
+export function dayOf(date: Date): Day {
+  return DAYS[(date.getDay() + 6) % 7];
+}
+
+/** For example "ma, wo en vr". */
+export function formatDays(days: Day[], locale: Locale) {
+  return new Intl.ListFormat(locale).format(days.map((day) => formatDay(day, locale, "short")));
+}
+
+const PIECES = { nl: { one: "stuk", other: "stuks" }, en: { one: "piece", other: "pieces" } };
+
+export function formatAmount(amount: number, unitName: FoodUnit, locale: Locale) {
+  if (unitName === "Piece") {
+    return `${new Intl.NumberFormat(locale).format(amount)} ${PIECES[locale][amount === 1 ? "one" : "other"]}`;
+  }
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: unitName === "Gram" ? "gram" : "milliliter",
+  }).format(amount);
 }

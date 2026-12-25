@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { AnimalPicture } from "@/components/animals/AnimalPicture";
 import { DeleteAnimalButton } from "@/components/animals/DeleteAnimalButton";
 import { PhotoButtons } from "@/components/animals/PhotoButtons";
+import { AnimalSchedule } from "@/components/schedule/AnimalSchedule";
 import { BackLink } from "@/components/BackLink";
 import { QueryGate } from "@/components/QueryGate";
 import { buttonVariants } from "@/components/ui/button";
@@ -57,6 +58,7 @@ function AnimalProfile({ animal }: { animal: Animal }) {
           <PhotoButtons animal={animal} />
         </div>
       )}
+      <AnimalSchedule animal={animal} />
       <Details animal={animal} />
       {animal.canDelete && <DeleteAnimalButton animal={animal} />}
     </div>

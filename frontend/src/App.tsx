@@ -6,8 +6,10 @@ import { useTranslations } from "@/hooks/useTranslations";
 import { AnimalFormPage } from "@/pages/AnimalFormPage";
 import { AnimalPage } from "@/pages/AnimalPage";
 import { AnimalsPage } from "@/pages/AnimalsPage";
+import { FeedingPage } from "@/pages/FeedingPage";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { SchedulePage } from "@/pages/SchedulePage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { UnavailablePage } from "@/pages/UnavailablePage";
 import { WelcomePage } from "@/pages/WelcomePage";
@@ -34,6 +36,8 @@ export default function App() {
         <Route path="animals/new" element={<AnimalFormPage />} />
         <Route path="animals/:id" element={<AnimalPage />} />
         <Route path="animals/:id/edit" element={<AnimalFormPage />} />
+        <Route path="animals/:id/schedule" element={<SchedulePage />} />
+        <Route path="feeding" element={<FeedingPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

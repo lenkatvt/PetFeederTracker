@@ -104,7 +104,8 @@ De dag is voltooid als alle momenten van die dag voltooid zijn. 90% en 60 minute
 | `GET, PUT, DELETE /api/animals/{id}` | Profiel van een dier |
 | `PUT, GET /api/animals/{id}/photo` | Foto, alleen voor wie het dier mag zien |
 | `PUT /api/animals/{id}/group` | Delen met een groep of weer privé maken |
-| `GET, PUT /api/animals/{id}/schedule` | Voedingsschema |
+| `GET /api/schedules` | Huidige schema's van alle zichtbare dieren |
+| `GET, PUT /api/animals/{id}/schedule` | Voedingsschema. Zonder beurten opslaan beëindigt het schema |
 | `GET, POST /api/animals/{id}/feedings` | Geschiedenis (per pagina), registreren |
 | `DELETE /api/feedings/{id}` | Ongedaan maken |
 | `GET, PUT /api/animals/{id}/reminder` | Mijn reminder voor dit dier |

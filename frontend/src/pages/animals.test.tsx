@@ -73,6 +73,9 @@ describe("adding an animal", () => {
         return HttpResponse.json(ivy, { status: 201 });
       }),
       http.get("/api/animals/ivy", () => HttpResponse.json(ivy)),
+      http.get("/api/animals/ivy/schedule", () =>
+        HttpResponse.json({ animalId: "ivy", moments: [] }),
+      ),
     );
     renderApp("/animals/new");
 
@@ -116,7 +119,8 @@ describe("the profile of an animal", () => {
     renderApp("/animals/max");
 
     expect(await screen.findByRole("heading", { name: "Max" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Aanpassen" })).not.toBeInTheDocument();
+    expect(await screen.findByText("62,5 g brokken")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /anpassen/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

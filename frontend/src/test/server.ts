@@ -28,6 +28,22 @@ export const max: Animal = {
   canDelete: true,
 };
 
+/** As the API sends it, with seconds in the time. */
+export const maxSchedule = {
+  animalId: "max",
+  moments: [
+    {
+      id: "evening",
+      days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      time: "17:00:00",
+      foodType: "brokken",
+      amount: 62.5,
+      unit: "Gram",
+      notes: "Met warm water",
+    },
+  ],
+};
+
 const species: Species[] = [
   { code: "cat", name: { nl: "Kat", en: "Cat" } },
   { code: "dog", name: { nl: "Hond", en: "Dog" } },
@@ -38,4 +54,6 @@ export const server = setupServer(
   http.get("/api/species", () => HttpResponse.json(species)),
   http.get("/api/animals", () => HttpResponse.json([max])),
   http.get("/api/animals/max", () => HttpResponse.json(max)),
+  http.get("/api/animals/max/schedule", () => HttpResponse.json(maxSchedule)),
+  http.get("/api/schedules", () => HttpResponse.json([maxSchedule])),
 );

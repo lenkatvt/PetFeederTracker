@@ -2,7 +2,7 @@
 
 Zie wie welk dier al eten gaf, en wat er nog moet gebeuren.
 
-Klaar: inloggen, profielinstellingen en dieren beheren. Schema's, registraties en groepen volgen.
+Klaar: inloggen, profielinstellingen, dieren beheren en voedingsschema's. Registraties en groepen volgen.
 
 - [Architectuur](docs/architectuur.md), [huisstijl](docs/design/huisstijl.md), [beslissingen](docs/adr) en [woordenlijst](GLOSSARY.md)
 - `backend/`: ASP.NET Core API met SQLite. `frontend/`: React. `infrastructure/`: lokale Docker-opstelling.

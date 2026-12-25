@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatAge, formatWeight, todayAsInput } from "@/lib/format";
+import {
+  dayOf,
+  formatAge,
+  formatAmount,
+  formatDays,
+  formatWeight,
+  todayAsInput,
+} from "@/lib/format";
 
 const now = new Date(2026, 11, 25, 0, 30);
 
@@ -32,4 +39,23 @@ it.each([
 
 it("uses the date of the device, also just after midnight", () => {
   expect(todayAsInput(now)).toBe("2026-12-25");
+});
+
+it("knows the day of the week", () => {
+  expect(dayOf(new Date(2026, 11, 25))).toBe("Friday");
+  expect(dayOf(new Date(2026, 11, 27))).toBe("Sunday");
+});
+
+it("lists days in both languages", () => {
+  expect(formatDays(["Monday", "Wednesday", "Friday"], "nl")).toBe("ma, wo en vr");
+  expect(formatDays(["Monday", "Sunday"], "en")).toBe("Mon and Sun");
+});
+
+it.each([
+  [62.5, "Gram", "62,5 g"],
+  [200, "Milliliter", "200 ml"],
+  [1, "Piece", "1 stuk"],
+  [2, "Piece", "2 stuks"],
+] as const)("formats %d %s as %s", (amount, unit, text) => {
+  expect(formatAmount(amount, unit, "nl").replace(/\s/g, " ")).toBe(text);
 });

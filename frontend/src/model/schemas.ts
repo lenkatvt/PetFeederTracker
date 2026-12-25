@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { todayAsInput } from "@/lib/format";
+import { DAYS, FOOD_UNITS } from "@/model/feeding";
 
 export const languageSchema = z.enum(["Dutch", "English"]);
 export const themeSchema = z.enum(["System", "Light", "Dark"]);
@@ -87,3 +88,50 @@ export type Species = z.infer<typeof speciesSchema>;
 export type Animal = z.infer<typeof animalSchema>;
 export type AnimalFormInput = z.input<typeof animalFormSchema>;
 export type AnimalUpdate = z.output<typeof animalFormSchema>;
+
+const feedingMomentSchema = z.object({
+  id: z.string(),
+  days: z.array(z.enum(DAYS)),
+  // The API adds seconds, which nobody needs to see.
+  time: z.string().transform((time) => time.slice(0, 5)),
+  foodType: z.string(),
+  amount: z.number(),
+  unit: z.enum(FOOD_UNITS),
+  notes: z.string().nullable(),
+});
+
+export const scheduleSchema = z.object({
+  animalId: z.string(),
+  moments: z.array(feedingMomentSchema),
+});
+
+export const MAX_MOMENTS = 24;
+
+/** What the form holds, turned into what the API wants. */
+export const scheduleFormSchema = z.object({
+  moments: z
+    .array(
+      z.object({
+        days: z.array(z.enum(DAYS)).min(1),
+        time: z
+          .string()
+          .regex(/^\d\d:\d\d$/)
+          .transform((time) => `${time}:00`),
+        foodType: z.string().trim().min(1).max(100),
+        amount: z
+          .string()
+          .trim()
+          .regex(/^\d+([.,]\d+)?$/)
+          .transform((amount) => Number(amount.replace(",", ".")))
+          .refine((amount) => amount > 0 && amount <= 100_000),
+        unit: z.enum(FOOD_UNITS),
+        notes: optionalText(500),
+      }),
+    )
+    .max(MAX_MOMENTS),
+});
+
+export type FeedingMoment = z.infer<typeof feedingMomentSchema>;
+export type Schedule = z.infer<typeof scheduleSchema>;
+export type ScheduleFormInput = z.input<typeof scheduleFormSchema>;
+export type ScheduleUpdate = z.output<typeof scheduleFormSchema>;

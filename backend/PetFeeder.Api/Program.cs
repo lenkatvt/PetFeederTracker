@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using PetFeeder.Api.Controllers;
 using PetFeeder.Api.Domain.Animals;
+using PetFeeder.Api.Domain.Feeding;
 using PetFeeder.Api.Domain.Users;
 using PetFeeder.Api.Infrastructure.Content;
 using PetFeeder.Api.Infrastructure.Persistence;
@@ -21,6 +22,7 @@ builder.Services.AddDbContext<PetFeederDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Database")));
 builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
 builder.Services.AddScoped<IAnimalRepository, AnimalRepository>();
+builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
 builder.Services.AddSingleton<ISpeciesCatalog>(JsonSpeciesCatalog.Load(
     Path.Combine(builder.Environment.ContentRootPath, "Content", "species")));
 builder.Services.AddSingleton<IPhotoStore>(new FilePhotoStore(Path.Combine(
@@ -28,6 +30,7 @@ builder.Services.AddSingleton<IPhotoStore>(new FilePhotoStore(Path.Combine(
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<AnimalService>();
+builder.Services.AddScoped<ScheduleService>();
 
 var app = builder.Build();
 

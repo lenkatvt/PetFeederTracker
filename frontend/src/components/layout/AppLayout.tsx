@@ -1,4 +1,4 @@
-import { House, PawPrint, Settings } from "lucide-react";
+import { House, PawPrint, Settings, Soup } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { useTranslations } from "@/hooks/useTranslations";
 
@@ -8,6 +8,7 @@ export function AppLayout() {
   const items = [
     { to: "/", label: t.nav.home, Icon: House },
     { to: "/animals", label: t.nav.animals, Icon: PawPrint },
+    { to: "/feeding", label: t.nav.feeding, Icon: Soup },
     { to: "/settings", label: t.nav.settings, Icon: Settings },
   ];
 

@@ -16,10 +16,20 @@ public enum Weekdays
 
 public static class WeekdaysExtensions
 {
-    public static bool Includes(this Weekdays days, DateOnly date)
-    {
-        // DayOfWeek starts at Sunday = 0, Weekdays at Monday = 1.
-        var daysSinceMonday = ((int)date.DayOfWeek + 6) % 7;
-        return days.HasFlag((Weekdays)(1 << daysSinceMonday));
-    }
+    private static readonly DayOfWeek[] FromMonday =
+    [
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday,
+        DayOfWeek.Saturday, DayOfWeek.Sunday
+    ];
+
+    public static bool Includes(this Weekdays days, DateOnly date) => days.HasFlag(ToWeekdays(date.DayOfWeek));
+
+    public static Weekdays ToWeekdays(this IEnumerable<DayOfWeek> days) =>
+        days.Aggregate(Weekdays.None, (all, day) => all | ToWeekdays(day));
+
+    /// <summary>The separate days, from Monday to Sunday.</summary>
+    public static IReadOnlyList<DayOfWeek> ToDays(this Weekdays days) =>
+        FromMonday.Where(day => days.HasFlag(ToWeekdays(day))).ToList();
+
+    private static Weekdays ToWeekdays(DayOfWeek day) => (Weekdays)(1 << Array.IndexOf(FromMonday, day));
 }
