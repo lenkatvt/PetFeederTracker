@@ -1,8 +1,11 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using PetFeeder.Api.Controllers;
+using PetFeeder.Api.Domain.Animals;
 using PetFeeder.Api.Domain.Users;
+using PetFeeder.Api.Infrastructure.Content;
 using PetFeeder.Api.Infrastructure.Persistence;
+using PetFeeder.Api.Infrastructure.Photos;
 using PetFeeder.Api.Infrastructure.Security;
 using PetFeeder.Api.Services;
 
@@ -12,12 +15,19 @@ builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
         new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddTokenAuthentication(builder.Configuration);
 builder.Services.AddDbContext<PetFeederDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Database")));
 builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+builder.Services.AddScoped<IAnimalRepository, AnimalRepository>();
+builder.Services.AddSingleton<ISpeciesCatalog>(JsonSpeciesCatalog.Load(
+    Path.Combine(builder.Environment.ContentRootPath, "Content", "species")));
+builder.Services.AddSingleton<IPhotoStore>(new FilePhotoStore(Path.Combine(
+    builder.Environment.ContentRootPath, builder.Configuration["Photos:Directory"] ?? "photos")));
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ProfileService>();
+builder.Services.AddScoped<AnimalService>();
 
 var app = builder.Build();
 

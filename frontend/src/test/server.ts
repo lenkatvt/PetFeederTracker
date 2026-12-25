@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import type { Profile } from "@/model/schemas";
+import type { Animal, Profile, Species } from "@/model/schemas";
 
 export const bob: Profile = {
   id: "0199-bob",
@@ -10,4 +10,32 @@ export const bob: Profile = {
   timeZone: "Europe/Brussels",
 };
 
-export const server = setupServer(http.get("/api/me", () => HttpResponse.json(bob)));
+export const max: Animal = {
+  id: "max",
+  name: "Max",
+  speciesCode: "dog",
+  birthDate: "2020-05-01",
+  sex: "Male",
+  colors: "Blond",
+  breed: "Labrador",
+  notes: null,
+  medicalNotes: "Gevoelige maag",
+  weightGrams: 29_500,
+  weighedOn: "2026-12-20",
+  photoId: null,
+  isShared: false,
+  canEdit: true,
+  canDelete: true,
+};
+
+const species: Species[] = [
+  { code: "cat", name: { nl: "Kat", en: "Cat" } },
+  { code: "dog", name: { nl: "Hond", en: "Dog" } },
+];
+
+export const server = setupServer(
+  http.get("/api/me", () => HttpResponse.json(bob)),
+  http.get("/api/species", () => HttpResponse.json(species)),
+  http.get("/api/animals", () => HttpResponse.json([max])),
+  http.get("/api/animals/max", () => HttpResponse.json(max)),
+);

@@ -1,22 +1,26 @@
+import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useProfile } from "@/hooks/useProfile";
 import { useTranslations } from "@/hooks/useTranslations";
-import type { Profile } from "@/model/schemas";
 
-/** Shows its content once the profile is loaded, and a loading or error state until then. */
-export function ProfileGate({ children }: { children: (profile: Profile) => ReactNode }) {
-  const { data: profile, isError, refetch } = useProfile();
+interface QueryGateProps<T> {
+  query: UseQueryResult<T>;
+  errorText: string;
+  children: (data: T) => ReactNode;
+}
+
+/** Shows its content once the data is loaded, and a loading or error state until then. */
+export function QueryGate<T>({ query, errorText, children }: QueryGateProps<T>) {
   const t = useTranslations();
 
-  if (profile) return children(profile);
+  if (query.data !== undefined) return children(query.data);
 
-  if (isError) {
+  if (query.isError) {
     return (
       <div role="alert" className="flex flex-col items-start gap-4">
-        <p>{t.profileError}</p>
-        <Button onClick={() => refetch()}>{t.common.retry}</Button>
+        <p>{errorText}</p>
+        <Button onClick={() => query.refetch()}>{t.common.retry}</Button>
       </div>
     );
   }

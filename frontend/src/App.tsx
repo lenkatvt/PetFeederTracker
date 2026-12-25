@@ -3,6 +3,9 @@ import { CenteredMessage } from "@/components/CenteredMessage";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslations } from "@/hooks/useTranslations";
+import { AnimalFormPage } from "@/pages/AnimalFormPage";
+import { AnimalPage } from "@/pages/AnimalPage";
+import { AnimalsPage } from "@/pages/AnimalsPage";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { SettingsPage } from "@/pages/SettingsPage";
@@ -27,6 +30,10 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="animals" element={<AnimalsPage />} />
+        <Route path="animals/new" element={<AnimalFormPage />} />
+        <Route path="animals/:id" element={<AnimalPage />} />
+        <Route path="animals/:id/edit" element={<AnimalFormPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

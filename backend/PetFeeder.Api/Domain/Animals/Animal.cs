@@ -63,6 +63,14 @@ public class Animal
         (Colors, Breed, Notes, MedicalNotes) = (colors, breed, notes, medicalNotes);
     }
 
+    /// <summary>Returns the photo that is no longer used, so its file can be deleted.</summary>
+    public Guid? ChangePhoto(Guid? photoId)
+    {
+        var previous = PhotoId;
+        PhotoId = photoId;
+        return previous;
+    }
+
     public void ShareWith(Guid groupId) => GroupId = groupId;
 
     public void MakePrivate() => GroupId = null;

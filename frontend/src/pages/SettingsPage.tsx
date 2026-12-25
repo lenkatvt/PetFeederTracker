@@ -2,13 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck, KeyRound, LogOut, TriangleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { ChoiceField } from "@/components/ChoiceField";
-import { ProfileGate } from "@/components/ProfileGate";
+import { QueryGate } from "@/components/QueryGate";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
-import { useUpdateProfile } from "@/hooks/useProfile";
+import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { useTranslations } from "@/hooks/useTranslations";
 import { profileFormSchema, themeSchema, type Profile } from "@/model/schemas";
 
@@ -19,7 +19,9 @@ export function SettingsPage() {
   return (
     <>
       <h1 className="mb-5 text-3xl">{t.settings.title}</h1>
-      <ProfileGate>{(profile) => <ProfileSettings profile={profile} />}</ProfileGate>
+      <QueryGate query={useProfile()} errorText={t.profileError}>
+        {(profile) => <ProfileSettings profile={profile} />}
+      </QueryGate>
       <Card className="mt-5">
         <CardContent className="flex flex-col gap-4">
           <h2 className="text-xl">{t.settings.account}</h2>

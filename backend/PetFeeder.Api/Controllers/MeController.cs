@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using PetFeeder.Api.Domain.Users;
 using PetFeeder.Api.Services;
@@ -28,19 +27,9 @@ public class MeController(ProfileService profiles) : ControllerBase
 {
     [HttpGet]
     public async Task<ProfileDto> Get(CancellationToken cancellationToken) =>
-        ProfileDto.From(await profiles.GetOrRegisterAsync(Caller, cancellationToken));
+        ProfileDto.From(await profiles.GetOrRegisterAsync(User.ToCaller(), cancellationToken));
 
     [HttpPut]
     public async Task<ProfileDto> Change(ChangePreferencesDto dto, CancellationToken cancellationToken) =>
-        ProfileDto.From(await profiles.ChangePreferencesAsync(Caller, dto.ToCommand(), cancellationToken));
-
-    private CallerIdentity Caller
-    {
-        get
-        {
-            var subject = User.FindFirstValue("sub")
-                ?? throw new InvalidOperationException("The access token has no sub claim.");
-            return new CallerIdentity(subject, User.FindFirstValue("preferred_username") ?? "?");
-        }
-    }
+        ProfileDto.From(await profiles.ChangePreferencesAsync(User.ToCaller(), dto.ToCommand(), cancellationToken));
 }

@@ -1,54 +1,25 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { MemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import App from "@/App";
-import { AuthContext, type AuthStatus } from "@/context/AuthContext";
-import { DisplayProvider } from "@/context/DisplayProvider";
+import { describe, expect, it } from "vitest";
+import { keycloak } from "@/lib/keycloak";
+import { auth, renderApp } from "@/test/renderApp";
 import { bob, server } from "@/test/server";
-
-// The login server is not ours, so it is replaced here.
-const { updateToken } = vi.hoisted(() => ({ updateToken: vi.fn(async () => true) }));
-vi.mock("@/lib/keycloak", () => ({ keycloak: { token: "test-token", updateToken } }));
-
-const actions = { login: vi.fn(), register: vi.fn(), changePassword: vi.fn(), logout: vi.fn() };
-
-function renderApp(status: AuthStatus, path = "/") {
-  render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      <AuthContext value={{ status, ...actions }}>
-        <DisplayProvider>
-          <MemoryRouter initialEntries={[path]}>
-            <App />
-          </MemoryRouter>
-        </DisplayProvider>
-      </AuthContext>
-    </QueryClientProvider>,
-  );
-}
-
-beforeEach(() =>
-  localStorage.setItem("petfeeder.display", '{"language":"Dutch","theme":"System"}'),
-);
 
 describe("before logging in", () => {
   it("offers to log in or to create an account", async () => {
-    renderApp("anonymous", "/settings");
+    renderApp("/settings", "anonymous");
 
     await userEvent.click(screen.getByRole("button", { name: "Inloggen" }));
     await userEvent.click(screen.getByRole("button", { name: "Account maken" }));
 
-    expect(actions.login).toHaveBeenCalledOnce();
-    expect(actions.register).toHaveBeenCalledOnce();
+    expect(auth.login).toHaveBeenCalledOnce();
+    expect(auth.register).toHaveBeenCalledOnce();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
   it("says so when the login server cannot be reached", () => {
-    renderApp("unavailable");
+    renderApp("/", "unavailable");
 
     expect(screen.getByRole("heading", { name: "Inloggen lukt nu niet" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Opnieuw proberen" })).toBeInTheDocument();
@@ -65,16 +36,16 @@ describe("home", () => {
       }),
     );
 
-    renderApp("authenticated");
+    renderApp();
 
     expect(await screen.findByRole("heading", { name: "Hoi Bob!" })).toBeInTheDocument();
     expect(authorization).toBe("Bearer test-token");
-    expect(updateToken).toHaveBeenCalledWith(30);
+    expect(keycloak.updateToken).toHaveBeenCalledWith(30);
   });
 
   it("can try again after an error", async () => {
     server.use(http.get("/api/me", () => new HttpResponse(null, { status: 500 }), { once: true }));
-    renderApp("authenticated");
+    renderApp();
 
     await userEvent.click(await screen.findByRole("button", { name: "Opnieuw proberen" }));
 
@@ -82,7 +53,7 @@ describe("home", () => {
   });
 
   it("shows a page for an unknown address", () => {
-    renderApp("authenticated", "/nope");
+    renderApp("/nope");
 
     expect(screen.getByRole("heading", { name: "Deze pagina bestaat niet" })).toBeInTheDocument();
   });
@@ -97,7 +68,7 @@ describe("settings", () => {
         return HttpResponse.json({ id: bob.id, ...(sent as object) });
       }),
     );
-    renderApp("authenticated", "/settings");
+    renderApp("/settings");
 
     const name = await screen.findByLabelText("Naam");
     await userEvent.clear(name);
@@ -122,7 +93,7 @@ describe("settings", () => {
   });
 
   it("explains what is wrong with the name and sends nothing", async () => {
-    renderApp("authenticated", "/settings");
+    renderApp("/settings");
 
     const name = await screen.findByLabelText("Naam");
     await userEvent.clear(name);
@@ -136,7 +107,7 @@ describe("settings", () => {
 
   it("keeps the input when saving fails", async () => {
     server.use(http.put("/api/me", () => new HttpResponse(null, { status: 500 })));
-    renderApp("authenticated", "/settings");
+    renderApp("/settings");
 
     await userEvent.type(await screen.findByLabelText("Naam"), "by");
     await userEvent.click(screen.getByRole("button", { name: "Opslaan" }));
@@ -148,12 +119,12 @@ describe("settings", () => {
   });
 
   it("can log out and change the password", async () => {
-    renderApp("authenticated", "/settings");
+    renderApp("/settings");
 
     await userEvent.click(screen.getByRole("button", { name: "Wachtwoord wijzigen" }));
     await userEvent.click(screen.getByRole("button", { name: "Uitloggen" }));
 
-    expect(actions.changePassword).toHaveBeenCalledOnce();
-    expect(actions.logout).toHaveBeenCalledOnce();
+    expect(auth.changePassword).toHaveBeenCalledOnce();
+    expect(auth.logout).toHaveBeenCalledOnce();
   });
 });

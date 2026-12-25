@@ -20,10 +20,13 @@ public class PetFeederApi : WebApplicationFactory<Program>
     private readonly SymmetricSecurityKey _key = new(Guid.NewGuid().ToByteArray().Concat(Guid.NewGuid().ToByteArray()).ToArray());
     private readonly string _database = Path.Combine(Path.GetTempPath(), $"petfeeder-test-{Guid.NewGuid():N}.db");
 
+    public string PhotoDirectory { get; } = Directory.CreateTempSubdirectory("petfeeder-photos-").FullName;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Test");
         builder.UseSetting("ConnectionStrings:Database", $"Data Source={_database}");
+        builder.UseSetting("Photos:Directory", PhotoDirectory);
         builder.UseSetting("Auth:Issuer", Issuer);
         builder.UseSetting("Auth:Audience", Audience);
         builder.ConfigureTestServices(services => services.PostConfigure<JwtBearerOptions>(
@@ -64,5 +67,6 @@ public class PetFeederApi : WebApplicationFactory<Program>
         base.Dispose(disposing);
         SqliteConnection.ClearAllPools();
         File.Delete(_database);
+        if (Directory.Exists(PhotoDirectory)) Directory.Delete(PhotoDirectory, true);
     }
 }

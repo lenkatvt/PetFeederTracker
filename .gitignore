@@ -4,6 +4,7 @@
 *.db
 *.db-shm
 *.db-wal
+backend/PetFeeder.Api/photos/
 
 # .NET
 bin/

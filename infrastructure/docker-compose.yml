@@ -24,6 +24,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ArtifactsPath: /artifacts
       ConnectionStrings__Database: Data Source=/data/petfeeder.db
+      Photos__Directory: /data/photos
       Auth__Issuer: http://localhost:${KEYCLOAK_PORT:-8190}/realms/petfeeder
       # Inside the container, "localhost" is the container itself.
       Auth__MetadataAddress: http://host.docker.internal:${KEYCLOAK_PORT:-8190}/realms/petfeeder/.well-known/openid-configuration

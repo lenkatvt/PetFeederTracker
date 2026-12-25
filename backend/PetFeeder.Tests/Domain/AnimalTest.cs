@@ -1,5 +1,6 @@
 using PetFeeder.Api.Domain;
 using PetFeeder.Api.Domain.Animals;
+using PetFeeder.Api.Domain.Groups;
 
 namespace PetFeeder.Tests.Domain;
 
@@ -72,6 +73,19 @@ public class AnimalTest
     }
 
     [Fact]
+    public void ShouldReturnThePhotoThatIsReplaced()
+    {
+        var animal = Animal.Create(_owner, Max, Today);
+        var photo = Guid.NewGuid();
+
+        Assert.Null(animal.ChangePhoto(photo));
+        Assert.Equal(photo, animal.PhotoId);
+
+        Assert.Equal(photo, animal.ChangePhoto(null));
+        Assert.Null(animal.PhotoId);
+    }
+
+    [Fact]
     public void ShouldKeepTheWeightHistoryAndShowTheLatest()
     {
         var animal = Animal.Create(_owner, Max, Today);
@@ -108,5 +122,30 @@ public class AnimalTest
 
         Assert.Equal(message, error.Message);
         Assert.Empty(animal.Weights);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(GroupRole.Member, false)]
+    [InlineData(GroupRole.Manager, true)]
+    [InlineData(GroupRole.Owner, true)]
+    public void GroupRoleShouldDecideWhoMayEdit(GroupRole? role, bool canEdit)
+    {
+        var visible = new VisibleAnimal(Animal.Create(_owner, Max, Today), Guid.NewGuid(), role);
+
+        Assert.Equal(canEdit, visible.CanEdit);
+        if (canEdit) visible.RequireEdit();
+        else Assert.Equal("You may not change this animal.",
+            Assert.Throws<NotAllowedException>(visible.RequireEdit).Message);
+        Assert.Equal("Only the owner may do this.", Assert.Throws<NotAllowedException>(visible.RequireMine).Message);
+    }
+
+    [Fact]
+    public void OwnerShouldBeAllowedEverything()
+    {
+        var visible = new VisibleAnimal(Animal.Create(_owner, Max, Today), _owner, GroupRole.Member);
+
+        visible.RequireEdit();
+        visible.RequireMine();
     }
 }

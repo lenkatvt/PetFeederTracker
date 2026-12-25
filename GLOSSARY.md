@@ -8,6 +8,8 @@ De code is Engels, de app is Nederlands of Engels.
 | Group | Groep | Mensen die samen voor dieren zorgen. Heeft altijd minstens één eigenaar. |
 | GroupRole | Rol | Owner (Eigenaar), Manager (Beheerder) of Member (Lid). |
 | Animal | Dier | Privé voor de eigenaar, of gedeeld met één groep. |
+| Species | Diersoort | Komt uit een JSON-bestand, niet uit de database. |
+| VisibleAnimal | | Een dier samen met wat één gebruiker ermee mag doen. |
 | WeightMeasurement | Gewicht | Eén gewicht per dier per dag. |
 | FeedingSchedule | Voedingsschema | Eén versie van het schema. Een wijziging start een nieuwe versie. |
 | FeedingMoment | Voedingsmoment | Een gepland moment: dagen, tijd en portie. |

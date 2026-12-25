@@ -1,0 +1,103 @@
+import { Pencil } from "lucide-react";
+import { Link, useParams } from "react-router";
+import { AnimalPicture } from "@/components/animals/AnimalPicture";
+import { DeleteAnimalButton } from "@/components/animals/DeleteAnimalButton";
+import { PhotoButtons } from "@/components/animals/PhotoButtons";
+import { BackLink } from "@/components/BackLink";
+import { QueryGate } from "@/components/QueryGate";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useAnimal, useSpeciesName } from "@/hooks/useAnimals";
+import { useTranslations } from "@/hooks/useTranslations";
+import { formatAge, formatDate, formatWeight } from "@/lib/format";
+import { hasStatus } from "@/lib/queryClient";
+import type { Animal } from "@/model/schemas";
+
+export function AnimalPage() {
+  const { id = "" } = useParams();
+  const t = useTranslations();
+  const animal = useAnimal(id);
+
+  return (
+    <>
+      <BackLink to="/animals">{t.animals.back}</BackLink>
+      {hasStatus(animal.error, 404) ? (
+        <h1 className="text-2xl">{t.animals.notFound}</h1>
+      ) : (
+        <QueryGate query={animal} errorText={t.animals.loadFailed}>
+          {(loaded) => <AnimalProfile animal={loaded} />}
+        </QueryGate>
+      )}
+    </>
+  );
+}
+
+function AnimalProfile({ animal }: { animal: Animal }) {
+  const t = useTranslations();
+  const speciesName = useSpeciesName();
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        <AnimalPicture animal={animal} className="size-28 rounded-[28px]" />
+        <div className="min-w-0">
+          <h1 className="text-3xl break-words">{animal.name}</h1>
+          <p className="text-lg">{speciesName(animal.speciesCode)}</p>
+          <p className="text-muted-foreground">
+            {animal.isShared ? t.animals.shared : t.animals.onlyMe}
+          </p>
+        </div>
+      </div>
+      {animal.canEdit && (
+        <div className="flex flex-wrap gap-3">
+          <Link to={`/animals/${animal.id}/edit`} className={buttonVariants()}>
+            <Pencil aria-hidden />
+            {t.animals.edit}
+          </Link>
+          <PhotoButtons animal={animal} />
+        </div>
+      )}
+      <Details animal={animal} />
+      {animal.canDelete && <DeleteAnimalButton animal={animal} />}
+    </div>
+  );
+}
+
+function Details({ animal }: { animal: Animal }) {
+  const t = useTranslations();
+  const details = [
+    [t.animals.age, animal.birthDate && formatAge(animal.birthDate, t.locale)],
+    [t.animals.born, animal.birthDate && formatDate(animal.birthDate, t.locale)],
+    [t.animals.sex, animal.sex !== "Unknown" && t.animals.sexes[animal.sex]],
+    [
+      t.animals.weight,
+      animal.weightGrams &&
+        animal.weighedOn &&
+        `${formatWeight(animal.weightGrams, t.locale)}, ${t.animals.weighedOn(formatDate(animal.weighedOn, t.locale))}`,
+    ],
+    [t.animals.breed, animal.breed],
+    [t.animals.colors, animal.colors],
+    [t.animals.medicalNotes, animal.medicalNotes],
+    [t.animals.notes, animal.notes],
+  ].filter(([, value]) => value);
+
+  return (
+    <Card>
+      <CardContent>
+        <h2 className="mb-3 text-xl">{t.animals.details}</h2>
+        {details.length === 0 ? (
+          <p className="text-muted-foreground">{t.animals.noDetails}</p>
+        ) : (
+          <dl className="divide-y">
+            {details.map(([label, value]) => (
+              <div key={String(label)} className="py-3 sm:flex sm:gap-4">
+                <dt className="text-muted-foreground sm:w-44 sm:shrink-0">{label}</dt>
+                <dd className="min-w-0 font-medium break-words whitespace-pre-line">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
