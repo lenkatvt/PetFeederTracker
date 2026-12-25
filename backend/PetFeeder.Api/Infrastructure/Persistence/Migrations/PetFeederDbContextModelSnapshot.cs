@@ -182,6 +182,9 @@ namespace PetFeeder.Api.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("RegisteredAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("RegisteredByUserId")
+                        .HasColumnType("TEXT");
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Portion", "PetFeeder.Api.Domain.Feeding.FeedingRecord.Portion#Portion", b1 =>
                         {
                             b1.IsRequired();
@@ -208,6 +211,8 @@ namespace PetFeeder.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("FedByUserId");
 
                     b.HasIndex("FeedingMomentId");
+
+                    b.HasIndex("RegisteredByUserId");
 
                     b.HasIndex("AnimalId", "FedAt");
 
@@ -255,6 +260,25 @@ namespace PetFeeder.Api.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Groups");
+                });
+
+            modelBuilder.Entity("PetFeeder.Api.Domain.Groups.GroupInvitation", b =>
+                {
+                    b.Property<string>("TokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("TokenHash");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("GroupInvitation");
                 });
 
             modelBuilder.Entity("PetFeeder.Api.Domain.Groups.GroupMembership", b =>
@@ -372,6 +396,11 @@ namespace PetFeeder.Api.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("FeedingMomentId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("PetFeeder.Api.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("RegisteredByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("PetFeeder.Api.Domain.Feeding.FeedingSchedule", b =>
@@ -379,6 +408,15 @@ namespace PetFeeder.Api.Infrastructure.Persistence.Migrations
                     b.HasOne("PetFeeder.Api.Domain.Animals.Animal", null)
                         .WithMany()
                         .HasForeignKey("AnimalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PetFeeder.Api.Domain.Groups.GroupInvitation", b =>
+                {
+                    b.HasOne("PetFeeder.Api.Domain.Groups.Group", null)
+                        .WithMany("Invitations")
+                        .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -410,6 +448,8 @@ namespace PetFeeder.Api.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PetFeeder.Api.Domain.Groups.Group", b =>
                 {
+                    b.Navigation("Invitations");
+
                     b.Navigation("Memberships");
                 });
 #pragma warning restore 612, 618

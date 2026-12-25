@@ -7,12 +7,16 @@ public class Group
 {
     public const int NameMaxLength = 50;
 
+    public const string InvitationNotValid = "This invitation does not work any more.";
+
     private readonly List<GroupMembership> _memberships = [];
+    private readonly List<GroupInvitation> _invitations = [];
 
     public Guid Id { get; private set; }
     public string Name { get; private set; }
     public string TimeZone { get; private set; }
     public IReadOnlyCollection<GroupMembership> Memberships => _memberships.AsReadOnly();
+    public IReadOnlyCollection<GroupInvitation> Invitations => _invitations.AsReadOnly();
 
     private Group(string name, string timeZone)
     {
@@ -28,6 +32,37 @@ public class Group
         };
         group._memberships.Add(new GroupMembership(group.Id, ownerId, GroupRole.Owner));
         return group;
+    }
+
+    public void Rename(string name) => Name = Guard.RequiredText(name, NameMaxLength, "The group name");
+
+    /// <summary>Makes a link and returns its token. Earlier links keep working until they expire.</summary>
+    public string Invite(DateTime now)
+    {
+        _invitations.RemoveAll(i => !i.IsValidAt(now));
+        var token = GroupInvitation.NewToken();
+        _invitations.Add(new GroupInvitation(GroupInvitation.Hash(token), Id, now + GroupInvitation.Validity));
+        return token;
+    }
+
+    public void WithdrawInvitations() => _invitations.Clear();
+
+    /// <summary>When the last open invitation expires, or null when there is none.</summary>
+    public DateTime? InvitationsUntil(DateTime now) =>
+        _invitations.Where(i => i.IsValidAt(now)).Max(i => (DateTime?)i.ExpiresAt);
+
+    public void RequireInvitation(string token, DateTime now)
+    {
+        var hash = GroupInvitation.Hash(token);
+        if (!_invitations.Any(i => i.TokenHash == hash && i.IsValidAt(now)))
+            throw new NotFoundException(InvitationNotValid);
+    }
+
+    /// <summary>Lets someone in as a member. Whoever is in already keeps their role.</summary>
+    public void Join(string token, Guid userId, DateTime now)
+    {
+        RequireInvitation(token, now);
+        if (Find(userId) is null) AddMember(userId, GroupRole.Member);
     }
 
     public GroupRole? RoleOf(Guid userId) => Find(userId)?.Role;
@@ -52,6 +87,13 @@ public class Group
         var membership = Require(userId);
         RequireAnotherOwner(membership);
         _memberships.Remove(membership);
+    }
+
+    /// <summary>Removes someone against their will. They may still have a link, so all links stop working.</summary>
+    public void Expel(Guid userId)
+    {
+        RemoveMember(userId);
+        WithdrawInvitations();
     }
 
     private GroupMembership? Find(Guid userId) => _memberships.SingleOrDefault(m => m.UserId == userId);

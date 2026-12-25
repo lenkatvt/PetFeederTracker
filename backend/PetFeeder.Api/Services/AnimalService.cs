@@ -1,5 +1,6 @@
 using PetFeeder.Api.Domain;
 using PetFeeder.Api.Domain.Animals;
+using PetFeeder.Api.Domain.Groups;
 using PetFeeder.Api.Domain.Users;
 
 namespace PetFeeder.Api.Services;
@@ -7,7 +8,8 @@ namespace PetFeeder.Api.Services;
 public record SaveAnimalCommand(AnimalDetails Details, int? WeightGrams);
 
 public class AnimalService(
-    ProfileService profiles, IAnimalRepository animals, ISpeciesCatalog species, IPhotoStore photos, TimeProvider time)
+    ProfileService profiles, IAnimalRepository animals, IGroupRepository groups, ISpeciesCatalog species,
+    IPhotoStore photos, TimeProvider time)
 {
     public async Task<IReadOnlyList<VisibleAnimal>> ListAsync(
         CallerIdentity caller, CancellationToken cancellationToken)
@@ -48,6 +50,28 @@ public class AnimalService(
             animal.RecordWeight(grams, today, today);
         await animals.SaveChangesAsync(cancellationToken);
         return visible;
+    }
+
+    /// <summary>Shares the animal with one group, or makes it private again when the group is null.</summary>
+    public async Task<VisibleAnimal> ShareAsync(
+        CallerIdentity caller, Guid id, Guid? groupId, CancellationToken cancellationToken)
+    {
+        var visible = await GetAsync(caller, id, cancellationToken);
+        visible.RequireMine();
+
+        GroupRole? role = null;
+        if (groupId is { } chosen)
+        {
+            role = VisibleGroup.Of(await groups.FindAsync(chosen, cancellationToken), visible.UserId).Role;
+            visible.Animal.ShareWith(chosen);
+        }
+        else
+        {
+            visible.Animal.MakePrivate();
+        }
+
+        await animals.SaveChangesAsync(cancellationToken);
+        return visible with { Role = role };
     }
 
     public async Task DeleteAsync(CallerIdentity caller, Guid id, CancellationToken cancellationToken)

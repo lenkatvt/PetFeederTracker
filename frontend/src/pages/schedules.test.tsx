@@ -92,7 +92,8 @@ describe("changing a schedule", () => {
     await userEvent.click(screen.getByRole("button", { name: "Schema opslaan" }));
 
     expect(await screen.findByRole("heading", { name: "Max" })).toBeInTheDocument();
-    const { id: _, ...first } = maxSchedule.moments[0];
+    const { id: _, assignedTo: __, ...rest } = maxSchedule.moments[0];
+    const first = { ...rest, assignedUserId: null };
     expect(sent.body).toEqual({
       moments: [
         first,

@@ -118,7 +118,9 @@ function TodayCard({ animal, day, showName, disabled, onGive }: TodayCardProps) 
           </div>
           {moments.length > 0 && <Bowl share={shareGiven(moments)} />}
         </div>
-        <p className="text-muted-foreground">{progressText()}</p>
+        <p className="text-muted-foreground">
+          {progressText()} {next?.assignedTo && describe.turn(next.assignedTo)}
+        </p>
         <div className="flex flex-wrap gap-3">
           {next && (
             <Button

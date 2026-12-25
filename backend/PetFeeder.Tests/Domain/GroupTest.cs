@@ -5,6 +5,8 @@ namespace PetFeeder.Tests.Domain;
 
 public class GroupTest
 {
+    private static readonly DateTime Now = new(2026, 12, 25, 12, 0, 0, DateTimeKind.Utc);
+
     private readonly Guid _owner = Guid.NewGuid();
     private readonly Guid _friend = Guid.NewGuid();
 
@@ -109,6 +111,110 @@ public class GroupTest
         group.RemoveMember(_friend);
 
         Assert.Null(group.RoleOf(_friend));
+    }
+
+    [Fact]
+    public void ShouldLetSomeoneJoinWithAnInvitation()
+    {
+        var group = Family();
+        var token = group.Invite(Now);
+
+        group.Join(token, _friend, Now.AddDays(7).AddSeconds(-1));
+
+        Assert.Equal(GroupRole.Member, group.RoleOf(_friend));
+        Assert.Equal(43, token.Length);
+        Assert.NotEqual(token, Assert.Single(group.Invitations).TokenHash);
+    }
+
+    [Fact]
+    public void ShouldKeepTheRoleOfWhoeverIsAlreadyIn()
+    {
+        var group = Family();
+
+        group.Join(group.Invite(Now), _owner, Now);
+
+        Assert.Equal(GroupRole.Owner, group.RoleOf(_owner));
+        Assert.Single(group.Memberships);
+    }
+
+    [Fact]
+    public void ShouldRefuseAnInvitationThatExpiredOrWasWithdrawn()
+    {
+        var group = Family();
+        var token = group.Invite(Now);
+
+        Assert.Throws<NotFoundException>(() => group.Join("something else", _friend, Now));
+        Assert.Throws<NotFoundException>(() => group.Join(token, _friend, Now.AddDays(7)));
+        group.WithdrawInvitations();
+        var error = Assert.Throws<NotFoundException>(() => group.Join(token, _friend, Now));
+
+        Assert.Equal("This invitation does not work any more.", error.Message);
+        Assert.Null(group.RoleOf(_friend));
+    }
+
+    [Fact]
+    public void ShouldKnowUntilWhenAnInvitationIsOpen()
+    {
+        var group = Family();
+        Assert.Null(group.InvitationsUntil(Now));
+
+        group.Invite(Now);
+        group.Invite(Now.AddDays(2));
+
+        Assert.Equal(Now.AddDays(9), group.InvitationsUntil(Now.AddDays(3)));
+        Assert.Equal(2, group.Invitations.Count);
+        Assert.Null(group.InvitationsUntil(Now.AddDays(9)));
+        group.Invite(Now.AddDays(7));
+        Assert.Equal(2, group.Invitations.Count); // the first one has expired and is gone
+    }
+
+    [Fact]
+    public void ShouldRename()
+    {
+        var group = Family();
+
+        group.Rename(" Teunis ");
+
+        Assert.Equal("Teunis", group.Name);
+        Assert.Equal("The group name is required.",
+            Assert.Throws<DomainRuleException>(() => group.Rename(" ")).Message);
+    }
+
+    [Theory]
+    [InlineData(GroupRole.Member, false, false)]
+    [InlineData(GroupRole.Manager, true, false)]
+    [InlineData(GroupRole.Owner, true, true)]
+    public void RoleShouldDecideWhatAMemberMayDo(GroupRole role, bool invite, bool manage)
+    {
+        var group = Family();
+        group.AddMember(_friend, role);
+
+        var visible = VisibleGroup.Of(group, _friend);
+
+        Assert.Equal((invite, manage), (visible.CanInvite, visible.CanManage));
+        Assert.Equal(invite, Record.Exception(visible.RequireInvite) is null);
+        Assert.Equal(manage, Record.Exception(visible.RequireManage) is null);
+    }
+
+    [Fact]
+    public void ShouldNotExistForSomeoneOutsideIt()
+    {
+        Assert.Equal("This group does not exist.",
+            Assert.Throws<NotFoundException>(() => VisibleGroup.Of(Family(), _friend)).Message);
+        Assert.Throws<NotFoundException>(() => VisibleGroup.Of(null, _friend));
+    }
+
+    [Fact]
+    public void ShouldKeepSomeoneOutWhoWasExpelled()
+    {
+        var group = Family();
+        var token = group.Invite(Now);
+        group.Join(token, _friend, Now);
+
+        group.Expel(_friend);
+
+        Assert.Null(group.RoleOf(_friend));
+        Assert.Throws<NotFoundException>(() => group.Join(token, _friend, Now));
     }
 
     [Fact]

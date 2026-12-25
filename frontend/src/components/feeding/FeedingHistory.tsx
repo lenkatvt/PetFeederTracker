@@ -1,15 +1,6 @@
 import { Undo2 } from "lucide-react";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { QueryGate } from "@/components/QueryGate";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useDescribeFeeding } from "@/hooks/useDescribeFeeding";
@@ -41,6 +32,11 @@ export function FeedingHistory({ animal }: { animal: Animal }) {
                         {formatMoment(feeding.fedAt, t.locale)}
                         {feeding.kind === "Snack" && `, ${t.feedingForm.kinds.Snack.toLowerCase()}`}
                       </span>
+                      {feeding.registeredByName && (
+                        <span className="block text-muted-foreground">
+                          {t.feeding.registeredBy(feeding.registeredByName)}
+                        </span>
+                      )}
                       {feeding.notes && <span className="block">{feeding.notes}</span>}
                     </span>
                     {feeding.canUndo && <UndoButton feeding={feeding} />}
@@ -71,41 +67,22 @@ function UndoButton({ feeding }: { feeding: Feeding }) {
   const description = `${describeFeeding(feeding)}, ${formatMoment(feeding.fedAt, t.locale)}`;
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="size-12 px-0"
-            aria-label={`${t.feeding.undo}: ${description}`}
-          />
-        }
-      >
-        <Undo2 aria-hidden />
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t.feeding.undoTitle}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {description}. {t.feeding.undoText}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {undo.isError && (
-          <p role="alert" className="text-destructive">
-            {t.feeding.undoFailed}
-          </p>
-        )}
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
-          <Button
-            variant="destructive"
-            disabled={undo.isPending}
-            onClick={() => undo.mutate(feeding.id)}
-          >
-            {t.feeding.undo}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmButton
+      button={
+        <Button
+          variant="ghost"
+          className="size-12 px-0"
+          aria-label={`${t.feeding.undo}: ${description}`}
+        />
+      }
+      title={t.feeding.undoTitle}
+      text={`${description}. ${t.feeding.undoText}`}
+      confirm={t.feeding.undo}
+      failed={t.feeding.undoFailed}
+      mutation={undo}
+      onConfirm={() => undo.mutate(feeding.id)}
+    >
+      <Undo2 aria-hidden />
+    </ConfirmButton>
   );
 }

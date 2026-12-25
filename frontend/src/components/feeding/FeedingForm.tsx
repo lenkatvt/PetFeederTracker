@@ -5,10 +5,12 @@ import { useNavigate } from "react-router";
 import { ChoiceField } from "@/components/ChoiceField";
 import { DoubleFeedingDialog } from "@/components/feeding/DoubleFeedingDialog";
 import { FormField } from "@/components/FormField";
+import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDescribeMoment } from "@/hooks/useDescribeMoment";
 import { useRegisterFeeding } from "@/hooks/useFeedings";
+import { useGroupOf } from "@/hooks/useGroups";
 import { useTranslations } from "@/hooks/useTranslations";
 import { amountAsInput, formatAmount, timeAsInput } from "@/lib/format";
 import { FEEDING_KINDS, FOOD_UNITS } from "@/model/feeding";
@@ -21,7 +23,6 @@ import {
   type FeedingFormOutput,
 } from "@/model/schemas";
 
-const SELECT_STYLE = "h-12 rounded-2xl border border-field bg-input px-3";
 const FIVE_MINUTES = 5 * 60_000;
 
 /** The API allows the same small difference between clocks. */
@@ -42,6 +43,7 @@ export function FeedingForm({ animal, day, date, isToday }: FeedingFormProps) {
   const describe = useDescribeMoment();
   const registration = useRegisterFeeding();
   const moments = day?.moments ?? [];
+  const others = useGroupOf(animal)?.members.filter(({ isMe }) => !isMe) ?? [];
 
   const { register, handleSubmit, control, setValue, getValues, setError, formState } = useForm<
     FeedingFormInput,
@@ -52,6 +54,7 @@ export function FeedingForm({ animal, day, date, isToday }: FeedingFormProps) {
     defaultValues: {
       kind: "Meal",
       notes: "",
+      fedByUserId: "",
       ...valuesFor(moments.find(({ status }) => status !== "Completed")),
     },
   });
@@ -120,9 +123,8 @@ export function FeedingForm({ animal, day, date, isToday }: FeedingFormProps) {
       {kind === "Meal" && moments.length > 0 && (
         <FormField id="momentId" label={t.feedingForm.moment}>
           {(attributes) => (
-            <select
+            <NativeSelect
               {...attributes}
-              className={SELECT_STYLE}
               {...register("momentId", { onChange: (event) => chooseMoment(event.target.value) })}
             >
               {moments.map((option) => (
@@ -132,7 +134,7 @@ export function FeedingForm({ animal, day, date, isToday }: FeedingFormProps) {
                 </option>
               ))}
               <option value="">{t.feedingForm.outside}</option>
-            </select>
+            </NativeSelect>
           )}
         </FormField>
       )}
@@ -169,17 +171,13 @@ export function FeedingForm({ animal, day, date, isToday }: FeedingFormProps) {
             {moment ? (
               <span>{t.scheduleForm.units[moment.unit]}</span>
             ) : (
-              <select
-                aria-label={t.scheduleForm.unit}
-                className={SELECT_STYLE}
-                {...register("unit")}
-              >
+              <NativeSelect aria-label={t.scheduleForm.unit} {...register("unit")}>
                 {FOOD_UNITS.map((option) => (
                   <option key={option} value={option}>
                     {t.scheduleForm.units[option]}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             )}
             <Button
               type="button"
@@ -200,6 +198,20 @@ export function FeedingForm({ animal, day, date, isToday }: FeedingFormProps) {
       >
         {(attributes) => <Input {...attributes} type="time" {...register("time")} />}
       </FormField>
+      {others.length > 0 && (
+        <FormField id="fedByUserId" label={t.feedingForm.givenBy}>
+          {(attributes) => (
+            <NativeSelect {...attributes} {...register("fedByUserId")}>
+              <option value="">{t.feeding.you}</option>
+              {others.map(({ userId, name }) => (
+                <option key={userId} value={userId}>
+                  {name}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
+        </FormField>
+      )}
       <FormField id="notes" label={t.scheduleForm.notes} error={errors.notes && invalid.notes}>
         {(attributes) => <Input {...attributes} {...register("notes")} />}
       </FormField>

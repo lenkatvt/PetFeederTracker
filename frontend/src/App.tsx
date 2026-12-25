@@ -2,12 +2,16 @@ import { Route, Routes } from "react-router";
 import { CenteredMessage } from "@/components/CenteredMessage";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useAuth } from "@/hooks/useAuth";
+import { useInvitationToken } from "@/hooks/useInvitationToken";
 import { useTranslations } from "@/hooks/useTranslations";
 import { AnimalFormPage } from "@/pages/AnimalFormPage";
 import { AnimalPage } from "@/pages/AnimalPage";
 import { AnimalsPage } from "@/pages/AnimalsPage";
+import { ConnectionsPage } from "@/pages/ConnectionsPage";
 import { FeedingPage } from "@/pages/FeedingPage";
+import { GroupPage } from "@/pages/GroupPage";
 import { HomePage } from "@/pages/HomePage";
+import { InvitePage } from "@/pages/InvitePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RegisterFeedingPage } from "@/pages/RegisterFeedingPage";
 import { SchedulePage } from "@/pages/SchedulePage";
@@ -18,6 +22,8 @@ import { WelcomePage } from "@/pages/WelcomePage";
 export default function App() {
   const { status } = useAuth();
   const t = useTranslations();
+  // Here, so an invitation is kept before the user leaves to log in.
+  useInvitationToken();
 
   if (status === "loading") {
     return (
@@ -40,6 +46,9 @@ export default function App() {
         <Route path="animals/:id/schedule" element={<SchedulePage />} />
         <Route path="feeding" element={<FeedingPage />} />
         <Route path="feeding/new" element={<RegisterFeedingPage />} />
+        <Route path="connections" element={<ConnectionsPage />} />
+        <Route path="connections/:id" element={<GroupPage />} />
+        <Route path="invite" element={<InvitePage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -8,7 +8,7 @@ namespace PetFeeder.Api.Controllers;
 public record AnimalDto(
     Guid Id, string Name, string SpeciesCode, DateOnly? BirthDate, Sex Sex, string? Colors, string? Breed,
     string? Notes, string? MedicalNotes, int? WeightGrams, DateOnly? WeighedOn, Guid? PhotoId,
-    bool IsShared, bool CanEdit, bool CanDelete)
+    Guid? GroupId, bool CanEdit, bool CanDelete)
 {
     public static AnimalDto From(VisibleAnimal visible)
     {
@@ -16,7 +16,7 @@ public record AnimalDto(
         return new AnimalDto(
             animal.Id, animal.Name, animal.SpeciesCode, animal.BirthDate, animal.Sex, animal.Colors, animal.Breed,
             animal.Notes, animal.MedicalNotes, animal.CurrentWeight?.Grams, animal.CurrentWeight?.MeasuredOn,
-            animal.PhotoId, animal.GroupId is not null, visible.CanEdit, visible.IsMine);
+            animal.PhotoId, animal.GroupId, visible.CanEdit, visible.IsMine);
     }
 }
 
@@ -35,6 +35,9 @@ public record SaveAnimalDto(
     public SaveAnimalCommand ToCommand() => new(
         new AnimalDetails(Name, SpeciesCode, BirthDate, Sex!.Value, Colors, Breed, Notes, MedicalNotes), WeightGrams);
 }
+
+/// <param name="GroupId">Null makes the animal private.</param>
+public record ShareAnimalDto(Guid? GroupId);
 
 [ApiController]
 [Route("api/animals")]
@@ -60,6 +63,10 @@ public class AnimalsController(AnimalService animals) : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<AnimalDto> Change(Guid id, SaveAnimalDto dto, CancellationToken cancellationToken) =>
         AnimalDto.From(await animals.ChangeAsync(User.ToCaller(), id, dto.ToCommand(), cancellationToken));
+
+    [HttpPut("{id:guid}/group")]
+    public async Task<AnimalDto> Share(Guid id, ShareAnimalDto dto, CancellationToken cancellationToken) =>
+        AnimalDto.From(await animals.ShareAsync(User.ToCaller(), id, dto.GroupId, cancellationToken));
 
     [HttpDelete("{id:guid}")]
     public async Task<NoContentResult> Delete(Guid id, CancellationToken cancellationToken)

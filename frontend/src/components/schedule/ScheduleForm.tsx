@@ -11,6 +11,7 @@ import { DAYS } from "@/model/feeding";
 import {
   MAX_MOMENTS,
   scheduleFormSchema,
+  type Member,
   type Schedule,
   type ScheduleFormInput,
   type ScheduleUpdate,
@@ -23,9 +24,10 @@ const FIRST_MOMENT: ScheduleFormInput["moments"][number] = {
   amount: "",
   unit: "Gram",
   notes: "",
+  assignedUserId: "",
 };
 
-export function ScheduleForm({ schedule }: { schedule: Schedule }) {
+export function ScheduleForm({ schedule, people }: { schedule: Schedule; people: Member[] }) {
   const t = useTranslations();
   const navigate = useNavigate();
   const save = useSaveSchedule(schedule.animalId);
@@ -39,13 +41,14 @@ export function ScheduleForm({ schedule }: { schedule: Schedule }) {
       moments:
         schedule.moments.length === 0
           ? [FIRST_MOMENT]
-          : schedule.moments.map(({ days, time, foodType, amount, unit, notes }) => ({
+          : schedule.moments.map(({ days, time, foodType, amount, unit, notes, assignedTo }) => ({
               days,
               time,
               foodType,
               amount: amountAsInput(amount, t.locale),
               unit,
               notes: notes ?? "",
+              assignedUserId: assignedTo?.userId ?? "",
             })),
     },
   });
@@ -71,6 +74,7 @@ export function ScheduleForm({ schedule }: { schedule: Schedule }) {
         <MomentFields
           key={field.id}
           index={index}
+          people={people}
           register={register}
           errors={formState.errors.moments?.[index]}
           onRemove={() => remove(index)}

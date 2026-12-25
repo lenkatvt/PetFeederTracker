@@ -29,6 +29,24 @@ public class AnimalRepository(PetFeederDbContext db) : IAnimalRepository
             })
             .ToDictionaryAsync(a => a.Id, a => a.TimeZone, cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<Guid, string>>> ListPeopleAsync(
+        IReadOnlyCollection<Guid> animalIds, CancellationToken cancellationToken)
+    {
+        var found = await (
+            from animal in db.Animals
+            where animalIds.Contains(animal.Id)
+            from user in db.UserProfiles
+            where user.Id == animal.OwnerId
+                || db.Set<GroupMembership>().Any(m => m.GroupId == animal.GroupId && m.UserId == user.Id)
+            select new { AnimalId = animal.Id, user.Id, user.DisplayName })
+            .ToListAsync(cancellationToken);
+        return found.GroupBy(p => p.AnimalId).ToDictionary(
+            g => g.Key, IReadOnlyDictionary<Guid, string> (g) => g.ToDictionary(p => p.Id, p => p.DisplayName));
+    }
+
+    public async Task<IReadOnlyList<Animal>> ListSharedAsync(Guid groupId, CancellationToken cancellationToken) =>
+        await db.Animals.Where(a => a.GroupId == groupId).ToListAsync(cancellationToken);
+
     public void Add(Animal animal) => db.Animals.Add(animal);
 
     public void Remove(Animal animal) => db.Animals.Remove(animal);

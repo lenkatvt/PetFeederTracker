@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { FormField } from "@/components/FormField";
+import { NativeSelect } from "@/components/NativeSelect";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
@@ -8,17 +9,19 @@ import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/hooks/useTranslations";
 import { formatDay } from "@/lib/format";
 import { DAYS, FOOD_UNITS } from "@/model/feeding";
-import type { ScheduleFormInput } from "@/model/schemas";
+import type { Member, ScheduleFormInput } from "@/model/schemas";
 
 interface MomentFieldsProps {
   index: number;
+  /** Who can be assigned. Empty for a private animal. */
+  people: Member[];
   register: UseFormRegister<ScheduleFormInput>;
   errors?: FieldErrors<ScheduleFormInput["moments"][number]>;
   onRemove: () => void;
 }
 
 /** The fields of one feeding moment in the schedule form. */
-export function MomentFields({ index, register, errors, onRemove }: MomentFieldsProps) {
+export function MomentFields({ index, people, register, errors, onRemove }: MomentFieldsProps) {
   const t = useTranslations();
   const { invalid } = t.scheduleForm;
   const name = `moments.${index}` as const;
@@ -64,17 +67,13 @@ export function MomentFields({ index, register, errors, onRemove }: MomentFields
           {(attributes) => (
             <div className="flex gap-2">
               <Input {...attributes} inputMode="decimal" {...register(`${name}.amount`)} />
-              <select
-                aria-label={t.scheduleForm.unit}
-                className="h-12 rounded-2xl border border-field bg-input px-3"
-                {...register(`${name}.unit`)}
-              >
+              <NativeSelect aria-label={t.scheduleForm.unit} {...register(`${name}.unit`)}>
                 {FOOD_UNITS.map((unit) => (
                   <option key={unit} value={unit}>
                     {t.scheduleForm.units[unit]}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           )}
         </FormField>
@@ -103,6 +102,20 @@ export function MomentFields({ index, register, errors, onRemove }: MomentFields
             </FieldError>
           )}
         </fieldset>
+        {people.length > 1 && (
+          <FormField id={`${name}-assignedUserId`} label={t.scheduleForm.assignedTo}>
+            {(attributes) => (
+              <NativeSelect {...attributes} {...register(`${name}.assignedUserId`)}>
+                <option value="">{t.scheduleForm.anyone}</option>
+                {people.map((person) => (
+                  <option key={person.userId} value={person.userId}>
+                    {person.isMe ? t.feeding.you : person.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </FormField>
+        )}
         <FormField
           id={`${name}-notes`}
           label={t.scheduleForm.notes}

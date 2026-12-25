@@ -36,14 +36,8 @@ public class FeedingRepository(PetFeederDbContext db) : IFeedingRepository
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
 
-    public async Task<T> ExclusivelyAsync<T>(Func<Task<T>> work, CancellationToken cancellationToken)
-    {
-        // SQLite lets one writing transaction in at a time.
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var result = await work();
-        await transaction.CommitAsync(cancellationToken);
-        return result;
-    }
+    public Task<T> ExclusivelyAsync<T>(Func<Task<T>> work, CancellationToken cancellationToken) =>
+        db.ExclusivelyAsync(work, cancellationToken);
 
     private IQueryable<FeedingRecord> Present() => db.FeedingRecords.Where(r => r.DeletedAt == null);
 }

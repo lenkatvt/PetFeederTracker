@@ -60,12 +60,12 @@ erDiagram
 | UserProfile | Id, IdentitySubject (id uit het token), DisplayName, PhotoId, Language, Theme, TimeZone |
 | Group | Id, Name, TimeZone |
 | GroupMembership | GroupId, UserId, Role (Owner, Manager, Member) |
-| GroupInvitation | GroupId, TokenHash, Role, ExpiresAt, RevokedAt |
+| GroupInvitation | TokenHash, GroupId, ExpiresAt. Intrekken verwijdert de rij |
 | Animal | Id, OwnerId, GroupId (leeg = privé), Name, SpeciesCode, BirthDate, Sex, Colors, Breed, Notes, MedicalNotes, PhotoId |
 | WeightMeasurement | AnimalId, MeasuredOn, Grams |
 | FeedingSchedule | AnimalId, ValidFrom, ValidUntil |
 | FeedingMoment | ScheduleId, DaysOfWeek, TimeOfDay, FoodType, Amount, Unit, Notes, AssignedUserId (optioneel) |
-| Feeding | Id (gemaakt door de app), AnimalId, FeedingMomentId, PlannedDate, Kind (Meal, Snack), FedByUserId, FedAt, RegisteredAt, Amount, Unit, FoodType, Notes, DeletedAt |
+| Feeding | Id (gemaakt door de app), AnimalId, FeedingMomentId, PlannedDate, Kind (Meal, Snack), FedByUserId, RegisteredByUserId, FedAt, RegisteredAt, Amount, Unit, FoodType, Notes, DeletedAt |
 | ReminderSetting | UserId, AnimalId, Enabled, MinutesBefore, OverdueAfterMinutes |
 | PushSubscription | UserId, Endpoint, sleutels |
 
@@ -116,9 +116,10 @@ De dag is voltooid als alle momenten van die dag voltooid zijn. 90% en 60 minute
 | `DELETE /api/feedings/{id}` | Ongedaan maken |
 | `GET, PUT /api/animals/{id}/reminder` | Mijn reminder voor dit dier |
 | `GET, POST /api/groups` | Mijn groepen, aanmaken |
-| `GET, PUT, DELETE /api/groups/{id}` | Groep beheren |
+| `PUT, DELETE /api/groups/{id}` | Naam wijzigen, groep verwijderen |
 | `PUT, DELETE /api/groups/{id}/members/{userId}` | Rol wijzigen, verwijderen of zelf vertrekken |
-| `POST /api/groups/{id}/invitations` | Uitnodigingslink maken |
+| `POST, DELETE /api/groups/{id}/invitations` | Uitnodigingslink maken, alle links intrekken |
+| `POST /api/invitations/view` | Zien voor welke groep een link is |
 | `POST /api/invitations/accept` | Uitnodiging aannemen |
 | `GET /api/species`, `GET /api/species/{code}` | Diersoorten en hun informatie |
 | `POST, DELETE /api/push-subscriptions` | Pushmeldingen aan of uit op dit toestel |
@@ -138,10 +139,10 @@ Fouten komen terug als `ProblemDetails`.
 | Dieren en geschiedenis bekijken | ja | ja | ja |
 | Voeding registreren, eigen registratie ongedaan maken | ja | ja | ja |
 | Dieren en schema's aanpassen, andermans registratie verbeteren | nee | ja | ja |
-| Leden uitnodigen | nee | ja, als lid | ja |
+| Mensen uitnodigen (ze worden altijd eerst lid) | nee | ja | ja |
 | Rollen wijzigen, groep verwijderen | nee | nee | ja |
 
-Een privédier is alleen zichtbaar voor de eigenaar. Alleen de eigenaar van een dier deelt of verwijdert het. Wat je niet mag zien geeft `404`, wat je wel ziet maar niet mag doen `403`.
+Een privédier is alleen zichtbaar voor de eigenaar. Alleen de eigenaar van een dier deelt of verwijdert het. Wie de groep verlaat of eruit gehaald wordt, neemt de eigen dieren mee; die worden weer privé. Wat je niet mag zien geeft `404`, wat je wel ziet maar niet mag doen `403`.
 
 Bij het verwijderen van een account verdwijnen de privédieren. Registraties in groepen blijven staan als "verwijderde gebruiker". Wie eigenaar is van een groep of een gedeeld dier, draagt die eerst over of verwijdert die.
 

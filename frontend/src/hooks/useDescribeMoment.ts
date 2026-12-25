@@ -1,10 +1,12 @@
+import { useProfile } from "@/hooks/useProfile";
 import { useTranslations } from "@/hooks/useTranslations";
 import { formatAmount, formatDays } from "@/lib/format";
-import type { FeedingMoment } from "@/model/schemas";
+import type { FeedingMoment, Person } from "@/model/schemas";
 
 /** Puts a feeding moment into words, for example "60 g brokken" and "elke dag". */
 export function useDescribeMoment() {
   const t = useTranslations();
+  const { data: me } = useProfile();
 
   function days({ days }: Pick<FeedingMoment, "days">) {
     const weekendDays = days.filter((day) => day === "Saturday" || day === "Sunday").length;
@@ -22,5 +24,10 @@ export function useDescribeMoment() {
     return `${formatAmount(amount, unit, t.locale)} ${foodType}`;
   }
 
-  return { days, portion };
+  /** For example "Nancy is aan de beurt." */
+  function turn({ userId, name }: Person) {
+    return userId === me?.id ? t.feeding.myTurn : t.feeding.turnOf(name);
+  }
+
+  return { days, portion, turn };
 }

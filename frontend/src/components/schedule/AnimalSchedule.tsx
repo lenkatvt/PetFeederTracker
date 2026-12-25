@@ -33,6 +33,9 @@ export function AnimalSchedule({ animal }: { animal: Animal }) {
                       <span className="min-w-0 break-words">
                         <span className="block font-medium">{describe.portion(moment)}</span>
                         <span className="block text-muted-foreground">{describe.days(moment)}</span>
+                        {moment.assignedTo && (
+                          <span className="block">{describe.turn(moment.assignedTo)}</span>
+                        )}
                         {moment.notes && <span className="block">{moment.notes}</span>}
                       </span>
                     </li>

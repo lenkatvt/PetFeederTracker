@@ -7,13 +7,20 @@ namespace PetFeeder.Api.Services;
 
 /// <param name="Id">Chosen by the app, so sending it twice stores it once.</param>
 /// <param name="Planned">The moment a meal counts for, or null when it is outside the schedule.</param>
+/// <param name="FedByUserId">Who gave the food, or null when that was the caller.</param>
 /// <param name="Confirmed">True after the user saw the warning about double feeding.</param>
 public record RegisterFeedingCommand(
-    Guid Id, FeedingKind Kind, PlannedFeeding? Planned, Portion Portion, DateTime FedAt, string? Notes, bool Confirmed);
+    Guid Id, FeedingKind Kind, PlannedFeeding? Planned, Portion Portion, DateTime FedAt, string? Notes, bool Confirmed,
+    Guid? FedByUserId = null);
 
 /// <summary>A feeding as one user sees it.</summary>
 /// <param name="ByName">Null after that person deleted their account.</param>
-public record SeenFeeding(FeedingRecord Feeding, string? ByName, bool ByMe, bool CanUndo);
+/// <param name="RegisteredByName">Only when someone else registered it.</param>
+public record SeenFeeding(
+    FeedingRecord Feeding, string? ByName, bool ByMe, bool CanUndo, string? RegisteredByName);
+
+/// <param name="People">Who looks after the animal now. Someone else no longer counts as assigned.</param>
+public record SeenDay(Guid AnimalId, FeedingDay Day, IReadOnlyDictionary<Guid, string> People);
 
 /// <summary>The API answers with 409, and the user decides.</summary>
 public class DoubleFeedingException(SeenFeeding previous, bool momentCompleted)
@@ -34,13 +41,17 @@ public class FeedingService(
 
     /// <summary>The day of every animal the caller can see.</summary>
     /// <param name="date">Today when it is null, which can differ between time zones.</param>
-    public async Task<IReadOnlyDictionary<Guid, FeedingDay>> ListDaysAsync(
+    public async Task<IReadOnlyList<SeenDay>> ListDaysAsync(
         CallerIdentity caller, DateOnly? date, CancellationToken cancellationToken)
     {
         if (date is { Year: < 2000 or > 2100 }) throw new DomainRuleException("The date is out of range.");
 
         var visible = await animals.ListAsync(caller, cancellationToken);
-        return await CreateDaysAsync(visible.Select(v => v.Animal.Id).ToList(), date, cancellationToken);
+        var ids = visible.Select(v => v.Animal.Id).ToList();
+        var people = await animalRepository.ListPeopleAsync(ids, cancellationToken);
+        return (await CreateDaysAsync(ids, date, cancellationToken))
+            .Select(d => new SeenDay(d.Key, d.Value, people[d.Key]))
+            .ToList();
     }
 
     public async Task<(IReadOnlyList<SeenFeeding> Feedings, bool HasMore)> ListAsync(
@@ -87,20 +98,29 @@ public class FeedingService(
         var animalId = visible.Animal.Id;
         if (await feedings.FindAsync(command.Id, cancellationToken) is { } existing)
         {
-            return existing.AnimalId == animalId && existing.FedByUserId == visible.UserId
+            return existing.AnimalId == animalId && existing.RegisteredByUserId == visible.UserId
                 ? existing
                 : throw new DomainRuleException("This id is already used.");
+        }
+
+        var fedBy = command.FedByUserId ?? visible.UserId;
+        if (fedBy != visible.UserId)
+        {
+            var people = await animalRepository.ListPeopleAsync([animalId], cancellationToken);
+            if (!people[animalId].ContainsKey(fedBy))
+                throw new DomainRuleException("This person does not look after the animal.");
         }
 
         if (command.Kind == FeedingKind.Snack)
         {
             if (command.Planned is not null) throw new DomainRuleException("A snack does not count for the schedule.");
             return await AddAsync(FeedingRecord.Snack(
-                command.Id, animalId, visible.UserId, command.Portion, command.FedAt, Now, command.Notes));
+                command.Id, animalId, fedBy, command.Portion, command.FedAt, Now, command.Notes, visible.UserId));
         }
 
         var meal = FeedingRecord.Meal(
-            command.Id, animalId, visible.UserId, command.Portion, command.FedAt, Now, command.Planned, command.Notes);
+            command.Id, animalId, fedBy, command.Portion, command.FedAt, Now, command.Planned, command.Notes,
+            visible.UserId);
         var schedule = command.Planned is { } planned
             ? await FindScheduleAsync(animalId, planned, command, cancellationToken)
             : null;
@@ -183,15 +203,17 @@ public class FeedingService(
         Func<FeedingRecord, VisibleAnimal> animalOf, IReadOnlyCollection<FeedingRecord> found,
         CancellationToken cancellationToken)
     {
-        var people = found.Select(f => f.FedByUserId).OfType<Guid>().Distinct().ToList();
+        var people = found.SelectMany(f => new[] { f.FedByUserId, f.RegisteredByUserId }).OfType<Guid>().Distinct().ToList();
         var names = await profiles.ListNamesAsync(people, cancellationToken);
         return found
             .Select(f => new SeenFeeding(
-                f, f.FedByUserId is { } id ? names[id] : null, f.FedByUserId == animalOf(f).UserId,
-                CanUndo(animalOf(f), f)))
+                f, NameOf(f.FedByUserId), f.FedByUserId == animalOf(f).UserId, CanUndo(animalOf(f), f),
+                f.RegisteredByUserId == f.FedByUserId ? null : NameOf(f.RegisteredByUserId)))
             .ToList();
+
+        string? NameOf(Guid? userId) => userId is { } id ? names[id] : null;
     }
 
     private static bool CanUndo(VisibleAnimal visible, FeedingRecord feeding) =>
-        visible.CanEdit || feeding.FedByUserId == visible.UserId;
+        visible.CanEdit || feeding.FedByUserId == visible.UserId || feeding.RegisteredByUserId == visible.UserId;
 }

@@ -48,6 +48,13 @@ public class PetFeederDbContext(DbContextOptions<PetFeederDbContext> options) : 
             group.Property(g => g.Name).HasMaxLength(Group.NameMaxLength);
             group.Property(g => g.TimeZone).HasMaxLength(100);
             group.HasMany(g => g.Memberships).WithOne().HasForeignKey(m => m.GroupId);
+            group.HasMany(g => g.Invitations).WithOne().HasForeignKey(i => i.GroupId);
+        });
+
+        model.Entity<GroupInvitation>(invitation =>
+        {
+            invitation.HasKey(i => i.TokenHash);
+            invitation.Property(i => i.TokenHash).HasMaxLength(64);
         });
 
         model.Entity<GroupMembership>(membership =>
@@ -103,6 +110,7 @@ public class PetFeederDbContext(DbContextOptions<PetFeederDbContext> options) : 
             record.HasOne<Animal>().WithMany().HasForeignKey(r => r.AnimalId);
             record.HasOne<FeedingMoment>().WithMany().HasForeignKey(r => r.FeedingMomentId).OnDelete(DeleteBehavior.SetNull);
             record.HasOne<UserProfile>().WithMany().HasForeignKey(r => r.FedByUserId).OnDelete(DeleteBehavior.SetNull);
+            record.HasOne<UserProfile>().WithMany().HasForeignKey(r => r.RegisteredByUserId).OnDelete(DeleteBehavior.SetNull);
             record.HasIndex(r => new { r.AnimalId, r.FedAt });
         });
     }

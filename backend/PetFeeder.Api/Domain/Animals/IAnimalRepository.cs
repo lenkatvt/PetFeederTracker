@@ -11,6 +11,12 @@ public interface IAnimalRepository
     Task<IReadOnlyDictionary<Guid, string>> ListTimeZonesAsync(
         IReadOnlyCollection<Guid> animalIds, CancellationToken cancellationToken);
 
+    /// <summary>For each animal the people who look after it, with their names: its owner and its group.</summary>
+    Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<Guid, string>>> ListPeopleAsync(
+        IReadOnlyCollection<Guid> animalIds, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Animal>> ListSharedAsync(Guid groupId, CancellationToken cancellationToken);
+
     void Add(Animal animal);
 
     void Remove(Animal animal);

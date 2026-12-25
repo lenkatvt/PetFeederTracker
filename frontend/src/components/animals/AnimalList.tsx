@@ -27,7 +27,7 @@ export function AnimalList({ animals, asGrid }: { animals: Animal[]; asGrid: boo
               </span>
               <span className="text-muted-foreground">
                 {speciesName(animal.speciesCode)}
-                {animal.isShared && `, ${t.animals.shared.toLowerCase()}`}
+                {animal.groupId && `, ${t.animals.shared.toLowerCase()}`}
               </span>
             </span>
           </Link>

@@ -40,7 +40,8 @@ export const animalSchema = z.object({
   weightGrams: z.number().nullable(),
   weighedOn: z.string().nullable(),
   photoId: z.string().nullable(),
-  isShared: z.boolean(),
+  /** Nothing when only the owner sees the animal. */
+  groupId: z.string().nullable(),
   canEdit: z.boolean(),
   canDelete: z.boolean(),
 });
@@ -89,6 +90,53 @@ export type Animal = z.infer<typeof animalSchema>;
 export type AnimalFormInput = z.input<typeof animalFormSchema>;
 export type AnimalUpdate = z.output<typeof animalFormSchema>;
 
+export const GROUP_ROLES = ["Member", "Manager", "Owner"] as const;
+
+const memberSchema = z.object({
+  userId: z.string(),
+  name: z.string(),
+  role: z.enum(GROUP_ROLES),
+  isMe: z.boolean(),
+});
+
+export const groupSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  canInvite: z.boolean(),
+  canManage: z.boolean(),
+  members: z.array(memberSchema),
+  /** Until when an open link works, for whoever may invite. */
+  invitationsUntil: z.string().nullable(),
+});
+
+export const groupFormSchema = z.object({ name: z.string().trim().min(1).max(50) });
+
+export const newInvitationSchema = z.object({ token: z.string(), expiresAt: z.string() });
+
+export const invitationSchema = z.object({
+  groupId: z.string(),
+  groupName: z.string(),
+  alreadyMember: z.boolean(),
+});
+
+export type GroupRole = (typeof GROUP_ROLES)[number];
+export type Member = z.infer<typeof memberSchema>;
+export type Group = z.infer<typeof groupSchema>;
+export type NewInvitation = z.infer<typeof newInvitationSchema>;
+export type Invitation = z.infer<typeof invitationSchema>;
+
+/** The only owner cannot leave or step down, because a group always has one. */
+export function isOnlyOwner({ members }: Group) {
+  const owners = members.filter(({ role }) => role === "Owner");
+  return owners.length === 1 && owners[0].isMe;
+}
+
+/** Someone who looks after an animal. */
+const personSchema = z.object({ userId: z.string(), name: z.string() });
+
+/** Nobody in particular is an empty choice in a form. */
+const personInputSchema = z.string().transform((id) => id || null);
+
 /** The API adds seconds, which nobody needs to see. */
 const timeOfDaySchema = z.string().transform((time) => time.slice(0, 5));
 
@@ -109,6 +157,8 @@ const feedingMomentSchema = z.object({
   amount: z.number(),
   unit: z.enum(FOOD_UNITS),
   notes: z.string().nullable(),
+  /** Whose turn it is, when that was agreed. */
+  assignedTo: personSchema.nullable(),
 });
 
 export const scheduleSchema = z.object({
@@ -129,6 +179,7 @@ export const scheduleFormSchema = z.object({
         amount: amountInputSchema,
         unit: z.enum(FOOD_UNITS),
         notes: optionalText(500),
+        assignedUserId: personInputSchema,
       }),
     )
     .max(MAX_MOMENTS),
@@ -148,6 +199,7 @@ const dayMomentSchema = z.object({
   notes: z.string().nullable(),
   given: z.number(),
   status: z.enum(FEEDING_STATUSES),
+  assignedTo: personSchema.nullable(),
 });
 
 /** What an animal should get and already got on one day. */
@@ -172,6 +224,8 @@ export const feedingSchema = z.object({
   byName: z.string().nullable(),
   byMe: z.boolean(),
   canUndo: z.boolean(),
+  /** Only when someone else registered it. */
+  registeredByName: z.string().nullable(),
 });
 
 export const feedingPageSchema = z.object({
@@ -194,8 +248,11 @@ export const feedingFormSchema = z.object({
   amount: amountInputSchema,
   unit: z.enum(FOOD_UNITS),
   notes: optionalText(500),
+  /** Empty for the user. */
+  fedByUserId: personInputSchema,
 });
 
+export type Person = z.infer<typeof personSchema>;
 export type DayMoment = z.infer<typeof dayMomentSchema>;
 export type FeedingDay = z.infer<typeof feedingDaySchema>;
 export type Feeding = z.infer<typeof feedingSchema>;
@@ -203,12 +260,16 @@ export type FeedingPageResult = z.infer<typeof feedingPageSchema>;
 export type FeedingFormInput = z.input<typeof feedingFormSchema>;
 export type FeedingFormOutput = z.output<typeof feedingFormSchema>;
 
-export interface FeedingRequest extends Omit<FeedingFormOutput, "time" | "momentId"> {
+export interface FeedingRequest extends Omit<
+  FeedingFormOutput,
+  "time" | "momentId" | "fedByUserId"
+> {
   /** Made here, so sending the same feeding twice stores it once. */
   id: string;
   animalId: string;
   momentId: string | null;
   plannedDate: string | null;
+  fedByUserId?: string | null;
   fedAt: string;
   confirmed?: boolean;
 }

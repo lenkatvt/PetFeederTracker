@@ -242,7 +242,7 @@ public class AnimalsControllerTest(PetFeederApi api) : IClassFixture<PetFeederAp
     private static string? Text(JsonElement json, string property) => json.GetProperty(property).GetString();
 
     private static (bool Shared, bool Edit, bool Delete) Rights(JsonElement animal) =>
-        (animal.GetProperty("isShared").GetBoolean(), animal.GetProperty("canEdit").GetBoolean(),
+        (animal.GetProperty("groupId").ValueKind != JsonValueKind.Null, animal.GetProperty("canEdit").GetBoolean(),
             animal.GetProperty("canDelete").GetBoolean());
 
     private async Task InDatabase(Func<PetFeederDbContext, Task> work)

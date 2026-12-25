@@ -3,6 +3,7 @@ import { BackLink } from "@/components/BackLink";
 import { QueryGate } from "@/components/QueryGate";
 import { ScheduleForm } from "@/components/schedule/ScheduleForm";
 import { useAnimal } from "@/hooks/useAnimals";
+import { useGroups } from "@/hooks/useGroups";
 import { useSchedule } from "@/hooks/useSchedules";
 import { useTranslations } from "@/hooks/useTranslations";
 import { hasStatus } from "@/lib/queryClient";
@@ -13,6 +14,7 @@ export function SchedulePage() {
   const t = useTranslations();
   const animal = useAnimal(id);
   const schedule = useSchedule(id);
+  const groups = useGroups();
 
   if (hasStatus(animal.error, 404) || animal.data?.canEdit === false) {
     return (
@@ -25,12 +27,21 @@ export function SchedulePage() {
 
   return (
     <QueryGate query={animal} errorText={t.animals.loadFailed}>
-      {({ name }) => (
+      {({ name, groupId }) => (
         <>
           <BackLink to={`/animals/${id}`}>{name}</BackLink>
           <h1 className="mb-5 text-3xl break-words">{t.scheduleForm.title(name)}</h1>
           <QueryGate query={schedule} errorText={t.schedule.loadFailed}>
-            {(loaded) => <ScheduleForm schedule={loaded} />}
+            {(loaded) => (
+              <QueryGate query={groups} errorText={t.groups.loadFailed}>
+                {(list) => (
+                  <ScheduleForm
+                    schedule={loaded}
+                    people={list.find((group) => group.id === groupId)?.members ?? []}
+                  />
+                )}
+              </QueryGate>
+            )}
           </QueryGate>
         </>
       )}

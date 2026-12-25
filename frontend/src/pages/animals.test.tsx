@@ -113,7 +113,7 @@ describe("the profile of an animal", () => {
   it("hides the buttons a member may not use", async () => {
     server.use(
       http.get("/api/animals/max", () =>
-        HttpResponse.json({ ...max, isShared: true, canEdit: false, canDelete: false }),
+        HttpResponse.json({ ...max, groupId: "family", canEdit: false, canDelete: false }),
       ),
     );
     renderApp("/animals/max");

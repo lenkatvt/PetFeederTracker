@@ -1,4 +1,4 @@
-import { House, PawPrint, Settings, Soup } from "lucide-react";
+import { House, PawPrint, Settings, Soup, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { useTranslations } from "@/hooks/useTranslations";
 
@@ -9,6 +9,7 @@ export function AppLayout() {
     { to: "/", label: t.nav.home, Icon: House },
     { to: "/animals", label: t.nav.animals, Icon: PawPrint },
     { to: "/feeding", label: t.nav.feeding, Icon: Soup },
+    { to: "/connections", label: t.nav.connections, Icon: Users },
     { to: "/settings", label: t.nav.settings, Icon: Settings },
   ];
 
@@ -28,10 +29,10 @@ export function AppLayout() {
         <nav aria-label={t.nav.label}>
           <ul className="flex md:flex-col md:gap-1">
             {items.map(({ to, label, Icon }) => (
-              <li key={to} className="flex-1">
+              <li key={to} className="min-w-0 flex-1">
                 <NavLink
                   to={to}
-                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm text-muted-foreground aria-[current=page]:font-bold aria-[current=page]:text-primary md:min-h-12 md:flex-row md:justify-start md:gap-3 md:px-4 md:text-base md:aria-[current=page]:bg-secondary md:aria-[current=page]:text-secondary-foreground"
+                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-xs text-muted-foreground max-[359px]:text-[11px] aria-[current=page]:font-bold aria-[current=page]:text-primary md:min-h-12 md:flex-row md:justify-start md:gap-3 md:px-4 md:text-base md:aria-[current=page]:bg-secondary md:aria-[current=page]:text-secondary-foreground"
                 >
                   <Icon aria-hidden className="size-6" />
                   {label}

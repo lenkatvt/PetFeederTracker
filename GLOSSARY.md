@@ -7,6 +7,8 @@ De code is Engels, de app is Nederlands of Engels.
 | UserProfile | Profiel | Iemand die de app gebruikt. Loginnaam en wachtwoord staan bij Keycloak. |
 | Group | Groep | Mensen die samen voor dieren zorgen. Heeft altijd minstens één eigenaar. |
 | GroupRole | Rol | Owner (Eigenaar), Manager (Beheerder) of Member (Lid). |
+| GroupInvitation | Uitnodigingslink | Wie de link heeft, kan 7 dagen lang lid worden. |
+| Assigned | Aan de beurt | Wie een voedingsmoment geeft, als dat is afgesproken. |
 | Animal | Dier | Privé voor de eigenaar, of gedeeld met één groep. |
 | Species | Diersoort | Komt uit een JSON-bestand, niet uit de database. |
 | VisibleAnimal | | Een dier samen met wat één gebruiker ermee mag doen. |

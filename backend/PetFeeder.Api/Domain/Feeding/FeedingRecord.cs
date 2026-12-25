@@ -19,6 +19,9 @@ public class FeedingRecord
     /// <summary>Null after that person deleted their account.</summary>
     public Guid? FedByUserId { get; private set; }
 
+    /// <summary>Usually the same person. Null after that person deleted their account.</summary>
+    public Guid? RegisteredByUserId { get; private set; }
+
     public DateTime FedAt { get; private set; }
     public DateTime RegisteredAt { get; private set; }
     public Portion Portion { get; private set; } = null!;
@@ -29,9 +32,10 @@ public class FeedingRecord
 
     public static FeedingRecord Meal(
         Guid id, Guid animalId, Guid fedByUserId, Portion portion, DateTime fedAt, DateTime now,
-        PlannedFeeding? planned = null, string? notes = null)
+        PlannedFeeding? planned = null, string? notes = null, Guid? registeredByUserId = null)
     {
-        var record = Create(id, animalId, fedByUserId, FeedingKind.Meal, portion, fedAt, now, notes);
+        var record = Create(
+            id, animalId, fedByUserId, FeedingKind.Meal, portion, fedAt, now, notes, registeredByUserId);
         record.FeedingMomentId = planned?.MomentId;
         record.PlannedDate = planned?.Date;
         return record;
@@ -39,14 +43,15 @@ public class FeedingRecord
 
     /// <summary>A snack never counts for the schedule.</summary>
     public static FeedingRecord Snack(
-        Guid id, Guid animalId, Guid fedByUserId, Portion portion, DateTime fedAt, DateTime now, string? notes = null) =>
-        Create(id, animalId, fedByUserId, FeedingKind.Snack, portion, fedAt, now, notes);
+        Guid id, Guid animalId, Guid fedByUserId, Portion portion, DateTime fedAt, DateTime now,
+        string? notes = null, Guid? registeredByUserId = null) =>
+        Create(id, animalId, fedByUserId, FeedingKind.Snack, portion, fedAt, now, notes, registeredByUserId);
 
     public void Undo(DateTime now) => DeletedAt ??= now;
 
     private static FeedingRecord Create(
         Guid id, Guid animalId, Guid fedByUserId, FeedingKind kind, Portion portion, DateTime fedAt, DateTime now,
-        string? notes)
+        string? notes, Guid? registeredByUserId)
     {
         if (id == Guid.Empty) throw new DomainRuleException("The feeding needs an id.");
 
@@ -59,6 +64,7 @@ public class FeedingRecord
             Id = id,
             AnimalId = animalId,
             FedByUserId = fedByUserId,
+            RegisteredByUserId = registeredByUserId ?? fedByUserId,
             Kind = kind,
             Portion = portion,
             FedAt = fedAt,

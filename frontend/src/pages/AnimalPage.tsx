@@ -5,6 +5,7 @@ import { DeleteAnimalButton } from "@/components/animals/DeleteAnimalButton";
 import { PhotoButtons } from "@/components/animals/PhotoButtons";
 import { FeedingHistory } from "@/components/feeding/FeedingHistory";
 import { TodayCards } from "@/components/feeding/TodayCards";
+import { ShareAnimalCard } from "@/components/groups/ShareAnimalCard";
 import { AnimalSchedule } from "@/components/schedule/AnimalSchedule";
 import { BackLink } from "@/components/BackLink";
 import { QueryGate } from "@/components/QueryGate";
@@ -12,6 +13,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAnimal, useSpeciesName } from "@/hooks/useAnimals";
 import { useFeedingDays } from "@/hooks/useFeedings";
+import { useGroupOf } from "@/hooks/useGroups";
 import { useTranslations } from "@/hooks/useTranslations";
 import { formatAge, formatDate, formatWeight } from "@/lib/format";
 import { hasStatus } from "@/lib/queryClient";
@@ -39,6 +41,7 @@ export function AnimalPage() {
 function AnimalProfile({ animal }: { animal: Animal }) {
   const t = useTranslations();
   const speciesName = useSpeciesName();
+  const group = useGroupOf(animal);
 
   return (
     <div className="flex flex-col gap-5">
@@ -48,7 +51,11 @@ function AnimalProfile({ animal }: { animal: Animal }) {
           <h1 className="text-3xl break-words">{animal.name}</h1>
           <p className="text-lg">{speciesName(animal.speciesCode)}</p>
           <p className="text-muted-foreground">
-            {animal.isShared ? t.animals.shared : t.animals.onlyMe}
+            {animal.groupId
+              ? group
+                ? t.animals.sharedWith(group.name)
+                : t.animals.shared
+              : t.animals.onlyMe}
           </p>
         </div>
       </div>
@@ -65,6 +72,8 @@ function AnimalProfile({ animal }: { animal: Animal }) {
       <AnimalSchedule animal={animal} />
       <Details animal={animal} />
       <FeedingHistory animal={animal} />
+      {/* Only the owner may delete an animal, and share it. */}
+      {animal.canDelete && <ShareAnimalCard animal={animal} />}
       {animal.canDelete && <DeleteAnimalButton animal={animal} />}
     </div>
   );

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import type { Animal, Profile, Species } from "@/model/schemas";
+import type { Animal, Group, Profile, Species } from "@/model/schemas";
 
 export const bob: Profile = {
   id: "0199-bob",
@@ -23,7 +23,7 @@ export const max: Animal = {
   weightGrams: 29_500,
   weighedOn: "2026-12-20",
   photoId: null,
-  isShared: false,
+  groupId: null,
   canEdit: true,
   canDelete: true,
 };
@@ -40,6 +40,7 @@ export const maxSchedule = {
       amount: 62.5,
       unit: "Gram",
       notes: "Met warm water",
+      assignedTo: null,
     },
   ],
 };
@@ -58,6 +59,7 @@ export const maxToday = {
       notes: null,
       given: 0,
       status: "Overdue",
+      assignedTo: null,
     },
   ],
   next: { date: "2026-12-26", time: "17:00:00" },
@@ -75,6 +77,19 @@ export const mealOfNancy = {
   byName: "Nancy",
   byMe: false,
   canUndo: true,
+  registeredByName: null,
+};
+
+export const family: Group = {
+  id: "family",
+  name: "Familie",
+  canInvite: true,
+  canManage: true,
+  members: [
+    { userId: bob.id, name: "Bob", role: "Owner", isMe: true },
+    { userId: "nancy", name: "Nancy", role: "Member", isMe: false },
+  ],
+  invitationsUntil: null,
 };
 
 const species: Species[] = [
@@ -85,6 +100,7 @@ const species: Species[] = [
 export const server = setupServer(
   http.get("/api/me", () => HttpResponse.json(bob)),
   http.get("/api/species", () => HttpResponse.json(species)),
+  http.get("/api/groups", () => HttpResponse.json([])),
   http.get("/api/animals", () => HttpResponse.json([max])),
   http.get("/api/animals/max", () => HttpResponse.json(max)),
   http.get("/api/animals/max/schedule", () => HttpResponse.json(maxSchedule)),

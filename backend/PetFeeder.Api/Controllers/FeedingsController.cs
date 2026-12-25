@@ -8,36 +8,38 @@ namespace PetFeeder.Api.Controllers;
 
 public record DayMomentDto(
     Guid MomentId, TimeOnly Time, string FoodType, decimal Amount, FoodUnit Unit, string? Notes, decimal Given,
-    FeedingStatus Status);
+    FeedingStatus Status, PersonDto? AssignedTo);
 
 /// <param name="Status">Null when nothing is planned.</param>
 /// <param name="Next">The first planned time after this day. Null when the animal has no schedule.</param>
 public record FeedingDayDto(
     Guid AnimalId, DateOnly Date, FeedingStatus? Status, IReadOnlyList<DayMomentDto> Moments, PlannedTime? Next)
 {
-    public static FeedingDayDto From(Guid animalId, FeedingDay day) => new(
-        animalId,
-        day.Date,
-        day.Status,
-        day.Moments
+    public static FeedingDayDto From(SeenDay seen) => new(
+        seen.AnimalId,
+        seen.Day.Date,
+        seen.Day.Status,
+        seen.Day.Moments
             .Select(m => new DayMomentDto(
                 m.Moment.Id, m.Moment.Time, m.Moment.Portion.FoodType, m.Moment.Portion.Amount, m.Moment.Portion.Unit,
-                m.Moment.Notes, m.Given, m.Status))
+                m.Moment.Notes, m.Given, m.Status, PersonDto.Find(seen.People, m.Moment.AssignedUserId)))
             .ToList(),
-        day.Next);
+        seen.Day.Next);
 }
 
 public record FeedingDto(
-    Guid Id, Guid AnimalId, FeedingKind Kind, string FoodType, decimal Amount, FoodUnit Unit, DateTime FedAt, string? Notes,
-    string? ByName, bool ByMe, bool CanUndo)
+    Guid Id, Guid AnimalId, FeedingKind Kind, string FoodType, decimal Amount, FoodUnit Unit, DateTime FedAt,
+    string? Notes, string? ByName, bool ByMe, bool CanUndo, string? RegisteredByName)
 {
     public static FeedingDto From(SeenFeeding seen) => new(
         seen.Feeding.Id, seen.Feeding.AnimalId, seen.Feeding.Kind, seen.Feeding.Portion.FoodType,
-        seen.Feeding.Portion.Amount, seen.Feeding.Portion.Unit, seen.Feeding.FedAt, seen.Feeding.Notes, seen.ByName, seen.ByMe, seen.CanUndo);
+        seen.Feeding.Portion.Amount, seen.Feeding.Portion.Unit, seen.Feeding.FedAt, seen.Feeding.Notes, seen.ByName, seen.ByMe,
+        seen.CanUndo, seen.RegisteredByName);
 }
 
 public record FeedingPageDto(IReadOnlyList<FeedingDto> Feedings, bool HasMore);
 
+/// <param name="FedByUserId">Someone else who looks after the animal. Leave it out for the caller.</param>
 /// <param name="MomentId">With PlannedDate: the planned moment a meal counts for. Leave both out for anything else.</param>
 public record RegisterFeedingDto(
     [Required] Guid? Id,
@@ -49,11 +51,12 @@ public record RegisterFeedingDto(
     [Required] FoodUnit? Unit,
     [Required] DateTimeOffset? FedAt,
     [StringLength(FeedingSchedule.NotesMaxLength)] string? Notes,
+    Guid? FedByUserId,
     bool Confirmed = false)
 {
     public RegisterFeedingCommand ToCommand() => new(
         Id!.Value, Kind!.Value, Planned(), new Portion(FoodType, Amount!.Value, Unit!.Value), FedAt!.Value.UtcDateTime,
-        Notes, Confirmed);
+        Notes, Confirmed, FedByUserId);
 
     private PlannedFeeding? Planned() => (MomentId, PlannedDate) switch
     {
@@ -70,7 +73,7 @@ public class FeedingsController(FeedingService feedings) : ControllerBase
     [HttpGet("api/feeding-days")]
     public async Task<IEnumerable<FeedingDayDto>> Days(DateOnly? date, CancellationToken cancellationToken) =>
         (await feedings.ListDaysAsync(User.ToCaller(), date, cancellationToken))
-            .Select(d => FeedingDayDto.From(d.Key, d.Value));
+            .Select(FeedingDayDto.From);
 
     /// <summary>The last few feedings of all animals.</summary>
     [HttpGet("api/feedings/recent")]
