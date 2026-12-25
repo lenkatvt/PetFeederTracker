@@ -8,6 +8,9 @@ public record FeedingMomentDetails(
     string? Notes = null,
     Guid? AssignedUserId = null);
 
+/// <summary>A planned time, in the local time of the group or the owner.</summary>
+public record PlannedTime(DateOnly Date, TimeOnly Time);
+
 /// <summary>
 /// One version of an animal's schedule. A change ends this version and starts a new one,
 /// so the history of earlier days keeps the schedule that applied then.
@@ -46,6 +49,13 @@ public class FeedingSchedule
     }
 
     public bool AppliesAt(DateTime at) => ValidFrom <= at && (ValidUntil is null || at < ValidUntil);
+
+    /// <summary>The first planned time on a later date.</summary>
+    public PlannedTime NextAfter(DateOnly date) =>
+        Enumerable.Range(1, 7)
+            .Select(date.AddDays)
+            .SelectMany(day => _moments.Where(m => m.Days.Includes(day)).Select(m => new PlannedTime(day, m.Time)))
+            .MinBy(planned => planned.Date.ToDateTime(planned.Time))!;
 
     public void End(DateTime at)
     {

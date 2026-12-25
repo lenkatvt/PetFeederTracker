@@ -124,7 +124,9 @@ describe("feeding with one tap", () => {
     );
     renderApp("/");
 
-    expect(await screen.findByText("Vandaag is er niets gepland.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Vandaag is er niets gepland. Morgen om 17:00."),
+    ).toBeInTheDocument();
   });
 });
 

@@ -24,6 +24,14 @@ export function useFeedingHistory(animalId: string) {
   });
 }
 
+export function useRecentFeedings() {
+  return useQuery({
+    queryKey: [...FEEDINGS_KEY, "recent"],
+    queryFn: feedingService.getRecentFeedings,
+    refetchInterval: MINUTE,
+  });
+}
+
 function useRefreshFeedings() {
   const queryClient = useQueryClient();
   return () =>

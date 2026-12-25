@@ -156,10 +156,13 @@ export const feedingDaySchema = z.object({
   date: z.string(),
   status: z.enum(FEEDING_STATUSES).nullable(),
   moments: z.array(dayMomentSchema),
+  /** The first planned time after this day, or nothing without a schedule. */
+  next: z.object({ date: z.string(), time: timeOfDaySchema }).nullable(),
 });
 
 export const feedingSchema = z.object({
   id: z.string(),
+  animalId: z.string(),
   kind: z.enum(FEEDING_KINDS),
   foodType: z.string(),
   amount: z.number(),

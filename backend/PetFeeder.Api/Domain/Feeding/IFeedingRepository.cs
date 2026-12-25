@@ -9,6 +9,10 @@ public interface IFeedingRepository
     Task<IReadOnlyList<FeedingRecord>> ListAsync(
         Guid animalId, int skip, int take, CancellationToken cancellationToken);
 
+    /// <summary>The newest of all these animals, without those that were undone.</summary>
+    Task<IReadOnlyList<FeedingRecord>> ListNewestAsync(
+        IReadOnlyCollection<Guid> animalIds, int take, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<FeedingRecord>> ListBetweenAsync(
         Guid animalId, DateTime from, DateTime until, CancellationToken cancellationToken);
 

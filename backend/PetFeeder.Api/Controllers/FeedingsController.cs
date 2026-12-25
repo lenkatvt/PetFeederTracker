@@ -11,7 +11,9 @@ public record DayMomentDto(
     FeedingStatus Status);
 
 /// <param name="Status">Null when nothing is planned.</param>
-public record FeedingDayDto(Guid AnimalId, DateOnly Date, FeedingStatus? Status, IReadOnlyList<DayMomentDto> Moments)
+/// <param name="Next">The first planned time after this day. Null when the animal has no schedule.</param>
+public record FeedingDayDto(
+    Guid AnimalId, DateOnly Date, FeedingStatus? Status, IReadOnlyList<DayMomentDto> Moments, PlannedTime? Next)
 {
     public static FeedingDayDto From(Guid animalId, FeedingDay day) => new(
         animalId,
@@ -21,16 +23,17 @@ public record FeedingDayDto(Guid AnimalId, DateOnly Date, FeedingStatus? Status,
             .Select(m => new DayMomentDto(
                 m.Moment.Id, m.Moment.Time, m.Moment.Portion.FoodType, m.Moment.Portion.Amount, m.Moment.Portion.Unit,
                 m.Moment.Notes, m.Given, m.Status))
-            .ToList());
+            .ToList(),
+        day.Next);
 }
 
 public record FeedingDto(
-    Guid Id, FeedingKind Kind, string FoodType, decimal Amount, FoodUnit Unit, DateTime FedAt, string? Notes,
+    Guid Id, Guid AnimalId, FeedingKind Kind, string FoodType, decimal Amount, FoodUnit Unit, DateTime FedAt, string? Notes,
     string? ByName, bool ByMe, bool CanUndo)
 {
     public static FeedingDto From(SeenFeeding seen) => new(
-        seen.Feeding.Id, seen.Feeding.Kind, seen.Feeding.Portion.FoodType, seen.Feeding.Portion.Amount,
-        seen.Feeding.Portion.Unit, seen.Feeding.FedAt, seen.Feeding.Notes, seen.ByName, seen.ByMe, seen.CanUndo);
+        seen.Feeding.Id, seen.Feeding.AnimalId, seen.Feeding.Kind, seen.Feeding.Portion.FoodType,
+        seen.Feeding.Portion.Amount, seen.Feeding.Portion.Unit, seen.Feeding.FedAt, seen.Feeding.Notes, seen.ByName, seen.ByMe, seen.CanUndo);
 }
 
 public record FeedingPageDto(IReadOnlyList<FeedingDto> Feedings, bool HasMore);
@@ -68,6 +71,11 @@ public class FeedingsController(FeedingService feedings) : ControllerBase
     public async Task<IEnumerable<FeedingDayDto>> Days(DateOnly? date, CancellationToken cancellationToken) =>
         (await feedings.ListDaysAsync(User.ToCaller(), date, cancellationToken))
             .Select(d => FeedingDayDto.From(d.Key, d.Value));
+
+    /// <summary>The last few feedings of all animals.</summary>
+    [HttpGet("api/feedings/recent")]
+    public async Task<IEnumerable<FeedingDto>> Recent(CancellationToken cancellationToken) =>
+        (await feedings.ListRecentAsync(User.ToCaller(), cancellationToken)).Select(FeedingDto.From);
 
     [HttpGet("api/animals/{animalId:guid}/feedings")]
     public async Task<FeedingPageDto> List(

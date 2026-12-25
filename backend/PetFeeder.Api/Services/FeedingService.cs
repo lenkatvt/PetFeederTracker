@@ -28,6 +28,7 @@ public class FeedingService(
     IFeedingRepository feedings, IUserProfileRepository profiles, FeedingRules rules, TimeProvider time)
 {
     public const int PageSize = 20;
+    public const int RecentCount = 5;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -49,6 +50,15 @@ public class FeedingService(
         // One more than shown, to know whether there is a next page.
         var found = await feedings.ListAsync(animalId, page * PageSize, PageSize + 1, cancellationToken);
         return (await SeeAsync(visible, found.Take(PageSize).ToList(), cancellationToken), found.Count > PageSize);
+    }
+
+    /// <summary>What happened last, with all animals the caller can see.</summary>
+    public async Task<IReadOnlyList<SeenFeeding>> ListRecentAsync(
+        CallerIdentity caller, CancellationToken cancellationToken)
+    {
+        var visible = (await animals.ListAsync(caller, cancellationToken)).ToDictionary(v => v.Animal.Id);
+        var found = await feedings.ListNewestAsync(visible.Keys, RecentCount, cancellationToken);
+        return await SeeAsync(f => visible[f.AnimalId], found, cancellationToken);
     }
 
     public async Task<SeenFeeding> RegisterAsync(
@@ -165,14 +175,20 @@ public class FeedingService(
         TimeZoneInfo.FindSystemTimeZoneById(
             (await animalRepository.ListTimeZonesAsync([animalId], cancellationToken))[animalId]);
 
+    private Task<IReadOnlyList<SeenFeeding>> SeeAsync(
+        VisibleAnimal visible, IReadOnlyCollection<FeedingRecord> found, CancellationToken cancellationToken) =>
+        SeeAsync(_ => visible, found, cancellationToken);
+
     private async Task<IReadOnlyList<SeenFeeding>> SeeAsync(
-        VisibleAnimal visible, IReadOnlyCollection<FeedingRecord> found, CancellationToken cancellationToken)
+        Func<FeedingRecord, VisibleAnimal> animalOf, IReadOnlyCollection<FeedingRecord> found,
+        CancellationToken cancellationToken)
     {
         var people = found.Select(f => f.FedByUserId).OfType<Guid>().Distinct().ToList();
         var names = await profiles.ListNamesAsync(people, cancellationToken);
         return found
             .Select(f => new SeenFeeding(
-                f, f.FedByUserId is { } id ? names[id] : null, f.FedByUserId == visible.UserId, CanUndo(visible, f)))
+                f, f.FedByUserId is { } id ? names[id] : null, f.FedByUserId == animalOf(f).UserId,
+                CanUndo(animalOf(f), f)))
             .ToList();
     }
 

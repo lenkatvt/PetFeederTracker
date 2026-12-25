@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useDescribeMoment } from "@/hooks/useDescribeMoment";
 import { useRegisterFeeding, useUndoFeeding } from "@/hooks/useFeedings";
 import { useTranslations } from "@/hooks/useTranslations";
-import { formatAmount } from "@/lib/format";
+import { formatAmount, formatNextDate } from "@/lib/format";
 import type { Animal, DayMoment, FeedingDay } from "@/model/schemas";
 
 interface TodayCardsProps {
@@ -97,6 +97,7 @@ function TodayCard({ animal, day, showName, disabled, onGive }: TodayCardProps) 
   const t = useTranslations();
   const describe = useDescribeMoment();
   const moments = day?.moments ?? [];
+  const hasSchedule = moments.length > 0 || Boolean(day?.next);
   const next = moments.find(({ status }) => status !== "Completed");
 
   return (
@@ -132,6 +133,15 @@ function TodayCard({ animal, day, showName, disabled, onGive }: TodayCardProps) 
               {t.feeding.give(formatAmount(amountLeft(next), next.unit, t.locale))}
             </Button>
           )}
+          {!hasSchedule && animal.canEdit && (
+            <Link
+              to={`/animals/${animal.id}/schedule`}
+              aria-label={`${t.schedule.create}: ${animal.name}`}
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              {t.schedule.create}
+            </Link>
+          )}
           <Link
             to={`/feeding/new?animal=${animal.id}`}
             aria-label={t.feeding.otherFor(animal.name)}
@@ -145,10 +155,13 @@ function TodayCard({ animal, day, showName, disabled, onGive }: TodayCardProps) 
   );
 
   function progressText() {
-    if (moments.length === 0) return t.feeding.nothingToday;
+    if (!hasSchedule) return t.schedule.none;
+    const later =
+      day?.next && t.feeding.then(formatNextDate(day.next.date, day.date, t.locale), day.next.time);
+    if (moments.length === 0) return `${t.feeding.nothingToday} ${later ?? ""}`;
     const done = moments.filter(({ status }) => status === "Completed").length;
     const progress = t.feeding.progress(done, moments.length);
-    if (!next) return progress;
+    if (!next) return `${progress} ${later ?? ""}`;
     const isPast = next.status === "Overdue" || next.status === "Partial";
     return `${progress} ${isPast ? t.feeding.plannedAt(next.time) : t.feeding.nextAt(next.time)}`;
   }

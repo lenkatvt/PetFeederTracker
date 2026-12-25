@@ -104,14 +104,14 @@ De dag is voltooid als alle momenten van die dag voltooid zijn. 90% en 60 minute
 |---|---|
 | `GET, PUT, DELETE /api/me` | Profiel en voorkeuren, account verwijderen |
 | `GET /api/me/export` | Eigen gegevens als JSON |
-| `GET /api/dashboard` | Alles voor de homepagina in één keer |
+| `GET /api/feedings/recent` | De laatste vijf registraties van alle zichtbare dieren |
 | `GET, POST /api/animals` | Mijn zichtbare dieren, toevoegen |
 | `GET, PUT, DELETE /api/animals/{id}` | Profiel van een dier |
 | `PUT, GET /api/animals/{id}/photo` | Foto, alleen voor wie het dier mag zien |
 | `PUT /api/animals/{id}/group` | Delen met een groep of weer privé maken |
 | `GET /api/schedules` | Huidige schema's van alle zichtbare dieren |
 | `GET, PUT /api/animals/{id}/schedule` | Voedingsschema. Zonder beurten opslaan beëindigt het schema |
-| `GET /api/feeding-days?date=` | Wat elk zichtbaar dier vandaag of op die dag moet krijgen en al kreeg, met status |
+| `GET /api/feeding-days?date=` | Wat elk zichtbaar dier vandaag of op die dag moet krijgen en al kreeg, met status en de eerstvolgende beurt |
 | `GET, POST /api/animals/{id}/feedings` | Geschiedenis (per pagina), registreren |
 | `DELETE /api/feedings/{id}` | Ongedaan maken |
 | `GET, PUT /api/animals/{id}/reminder` | Mijn reminder voor dit dier |

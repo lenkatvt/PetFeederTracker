@@ -10,7 +10,8 @@ public record DayMoment(
 }
 
 /// <summary>What one animal should get and already got on one day.</summary>
-public record FeedingDay(DateOnly Date, IReadOnlyList<DayMoment> Moments)
+/// <param name="Next">The first planned time after this day, or null without a current schedule.</param>
+public record FeedingDay(DateOnly Date, IReadOnlyList<DayMoment> Moments, PlannedTime? Next)
 {
     // What needs attention first comes first.
     private static readonly FeedingStatus[] ByUrgency =
@@ -38,14 +39,15 @@ public record FeedingDay(DateOnly Date, IReadOnlyList<DayMoment> Moments)
             .Where(m => m.FeedingMomentId is { } id && known.ContainsKey(id))
             .ToLookup(m => Find(planned, known[m.FeedingMomentId!.Value])?.Id);
 
-        return new FeedingDay(date, planned
+        var moments = planned
             .Select(m =>
             {
                 var plannedAt = m.PlannedAt(date, timeZone);
                 var given = mealsByMoment[m.Id].OrderBy(meal => meal.FedAt).ToList();
                 return new DayMoment(m, plannedAt, given, StatusOf(m, plannedAt, given, rules, now));
             })
-            .ToList());
+            .ToList();
+        return new FeedingDay(date, moments, versions.SingleOrDefault(v => v.ValidUntil is null)?.NextAfter(date));
     }
 
     public DayMoment? For(FeedingMoment moment)

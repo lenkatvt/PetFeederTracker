@@ -22,7 +22,15 @@ const nl = {
     title: "Inloggen lukt nu niet",
     text: "We kunnen de loginserver niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
   },
-  home: { greeting: (name: string) => `Hoi ${name}!` },
+  home: {
+    greeting: (name: string) => `Hoi ${name}!`,
+    toFeed: (open: number, total: number) =>
+      total === 1 ? "Je dier moet nog eten." : `Nog ${open} van de ${total} dieren te voederen.`,
+    late: (count: number) => (count === 1 ? "1 is te laat." : `${count} zijn te laat.`),
+    allFed: "Alles van vandaag is gegeven.",
+    recent: "Net gebeurd",
+    recentFailed: "We kunnen de laatste registraties niet laden.",
+  },
   animals: {
     title: "Mijn dieren",
     add: "Dier toevoegen",
@@ -109,7 +117,9 @@ const nl = {
     saveFailed: "Registreren is niet gelukt. Probeer het opnieuw.",
     you: "Jij",
     someone: "Verwijderde gebruiker",
-    gave: (who: string, portion: string) => `${who} gaf ${portion}`,
+    gave: (who: string, portion: string, animal?: string) =>
+      `${who} gaf ${animal ? `${animal} ` : ""}${portion}`,
+    then: (day: string, time: string) => `${day} om ${time}.`,
     justAte: (name: string) => `${name} heeft net gegeten`,
     alreadyFed: (name: string) => `${name} kreeg deze beurt al`,
     dontRegister: "Niet registreren",
@@ -226,7 +236,15 @@ const en: Translations = {
     title: "You can't log in right now",
     text: "We can't reach the login server. Check your internet connection and try again.",
   },
-  home: { greeting: (name) => `Hi ${name}!` },
+  home: {
+    greeting: (name) => `Hi ${name}!`,
+    toFeed: (open, total) =>
+      total === 1 ? "Your animal still has to eat." : `${open} of the ${total} animals to feed.`,
+    late: (count) => (count === 1 ? "1 is late." : `${count} are late.`),
+    allFed: "Everything for today is given.",
+    recent: "Just happened",
+    recentFailed: "We can't load the latest feedings.",
+  },
   animals: {
     title: "My animals",
     add: "Add animal",
@@ -312,7 +330,8 @@ const en: Translations = {
     saveFailed: "Registering failed. Please try again.",
     you: "You",
     someone: "Deleted user",
-    gave: (who, portion) => `${who} gave ${portion}`,
+    gave: (who, portion, animal) => `${who} gave ${animal ? `${animal} ` : ""}${portion}`,
+    then: (day, time) => `${day} at ${time}.`,
     justAte: (name) => `${name} has just eaten`,
     alreadyFed: (name) => `${name} already got this feeding`,
     dontRegister: "Don't register",

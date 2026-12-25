@@ -98,3 +98,16 @@ export function formatMoment(moment: string, locale: Locale, now = new Date()) {
   }
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
+
+/** For example "Morgen" or "Maandag 28 december". */
+export function formatNextDate(date: string, from: string, locale: Locale) {
+  const day = new Date(`${date}T00:00`);
+  const daysAway = Math.round((day.getTime() - new Date(`${from}T00:00`).getTime()) / DAY);
+  const text =
+    daysAway === 1
+      ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(1, "day")
+      : new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(
+          day,
+        );
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

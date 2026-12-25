@@ -21,6 +21,12 @@ export async function getFeedings(animalId: string, page: number): Promise<Feedi
   return feedingPageSchema.parse(data);
 }
 
+/** The last few feedings of all animals. */
+export async function getRecentFeedings(): Promise<Feeding[]> {
+  const { data } = await api.get("/feedings/recent");
+  return z.array(feedingSchema).parse(data);
+}
+
 export async function registerFeeding({ animalId, ...feeding }: FeedingRequest): Promise<Feeding> {
   const { data } = await api.post(`/animals/${animalId}/feedings`, feeding);
   return feedingSchema.parse(data);

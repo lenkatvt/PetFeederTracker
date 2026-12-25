@@ -124,6 +124,28 @@ public class FeedingDayTest
     }
 
     [Theory]
+    [InlineData(Weekdays.EveryDay, 26)]
+    [InlineData(Weekdays.Monday, 28)]
+    [InlineData(Weekdays.Friday, 32)] // the same day next week
+    public void DayShouldKnowTheFirstTimeAfterIt(Weekdays days, int dayOfDecember)
+    {
+        var day = Day(Utc(8, 0), Schedule(Earlier, At(18, days), At(9, days)));
+
+        Assert.Equal(new PlannedTime(new DateOnly(2026, 12, 1).AddDays(dayOfDecember - 1), new TimeOnly(9, 0)), day.Next);
+    }
+
+    [Fact]
+    public void NextTimeShouldComeFromTheCurrentScheduleOnly()
+    {
+        var old = Schedule(Earlier, At(8));
+        old.End(Utc(13, 0));
+
+        Assert.Null(FeedingDay.Create(Friday, [old], [], Brussels, Rules, Utc(14, 0)).Next);
+        var next = FeedingDay.Create(Friday, [old, Schedule(Utc(13, 0), At(10))], [], Brussels, Rules, Utc(14, 0)).Next;
+        Assert.Equal(new TimeOnly(10, 0), next?.Time);
+    }
+
+    [Theory]
     [InlineData("Kibble", 18, 80, true)]
     [InlineData("Fish", 18, 80, false)]
     [InlineData("Kibble", 19, 80, false)]

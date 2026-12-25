@@ -15,6 +15,13 @@ public class FeedingRepository(PetFeederDbContext db) : IFeedingRepository
             .Skip(skip).Take(take)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<FeedingRecord>> ListNewestAsync(
+        IReadOnlyCollection<Guid> animalIds, int take, CancellationToken cancellationToken) =>
+        await Present().Where(r => animalIds.Contains(r.AnimalId))
+            .OrderByDescending(r => r.FedAt).ThenByDescending(r => r.Id)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<FeedingRecord>> ListBetweenAsync(
         Guid animalId, DateTime from, DateTime until, CancellationToken cancellationToken) =>
         await Present().Where(r => r.AnimalId == animalId && r.FedAt >= from && r.FedAt <= until)

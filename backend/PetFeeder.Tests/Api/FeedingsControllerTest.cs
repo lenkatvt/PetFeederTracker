@@ -44,6 +44,9 @@ public class FeedingsControllerTest : IClassFixture<PetFeederApi>
         Assert.Equal(("Planned", "Completed", "Planned"), await Statuses(_bob, animal));
         var day = await Day(_bob, animal);
         Assert.Equal(Today, day.GetProperty("date").GetString());
+        Assert.Equal(("2026-12-26", "08:00:00"), (
+            day.GetProperty("next").GetProperty("date").GetString(),
+            day.GetProperty("next").GetProperty("time").GetString()));
         Assert.Equal((morning, 60m), (
             day.GetProperty("moments")[0].GetProperty("momentId").GetGuid(),
             day.GetProperty("moments")[0].GetProperty("given").GetDecimal()));
@@ -71,6 +74,7 @@ public class FeedingsControllerTest : IClassFixture<PetFeederApi>
         var day = await Day(_bob, animal);
 
         Assert.Equal(JsonValueKind.Null, day.GetProperty("status").ValueKind);
+        Assert.Equal(JsonValueKind.Null, day.GetProperty("next").ValueKind);
         Assert.Equal(0, day.GetProperty("moments").GetArrayLength());
     }
 
@@ -196,6 +200,33 @@ public class FeedingsControllerTest : IClassFixture<PetFeederApi>
     }
 
     [Fact]
+    public async Task Recent_WhenSeveralAnimals_ThenShowsTheLastFiveIncludingShared()
+    {
+        var (own, shared, hidden) = (await AddAnimal(), await AddAnimal(), await AddAnimal());
+        await ShareWithNancy(shared, GroupRole.Member);
+        for (var i = 0; i < 6; i++)
+        {
+            var meal = Meal(amount: i + 1);
+            meal["fedAt"] = Noon.AddHours(-2 * i);
+            await Register(_bob, i % 2 == 0 ? own : shared, meal);
+        }
+        var undone = Meal();
+        await Register(_bob, hidden, undone);
+        await Undo(_bob, undone);
+
+        var ofBob = await Recent(_bob);
+        var ofNancy = await Recent(_nancy);
+
+        Assert.Equal([1, 2, 3, 4, 5], ofBob.Select(f => f.GetProperty("amount").GetDecimal()));
+        Assert.Equal([own, shared], ofBob.Take(2).Select(f => f.GetProperty("animalId").GetGuid()));
+        Assert.True(ofBob[1].GetProperty("byMe").GetBoolean());
+        Assert.Equal([2, 4, 6], ofNancy.Select(f => f.GetProperty("amount").GetDecimal()));
+        Assert.Equal(("bob", false, false), (
+            ofNancy[0].GetProperty("byName").GetString(), ofNancy[0].GetProperty("byMe").GetBoolean(),
+            ofNancy[0].GetProperty("canUndo").GetBoolean()));
+    }
+
+    [Fact]
     public async Task Undo_WhenMine_ThenNoLongerCounts()
     {
         var (animal, morning, _) = await AddAnimalWithSchedule();
@@ -261,6 +292,7 @@ public class FeedingsControllerTest : IClassFixture<PetFeederApi>
         Assert.Equal(HttpStatusCode.Unauthorized, (await anyone.GetAsync("/api/feeding-days")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anyone.GetAsync($"/api/animals/{animal}/feedings")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Register(anyone, animal, Meal())).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anyone.GetAsync("/api/feedings/recent")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Undo(anyone, Meal())).StatusCode);
     }
 
@@ -300,6 +332,9 @@ public class FeedingsControllerTest : IClassFixture<PetFeederApi>
     private static async Task<List<JsonElement>> History(HttpClient client, Guid animal) =>
         (await client.GetFromJsonAsync<JsonElement>($"/api/animals/{animal}/feedings"))
             .GetProperty("feedings").EnumerateArray().ToList();
+
+    private static async Task<List<JsonElement>> Recent(HttpClient client) =>
+        (await client.GetFromJsonAsync<JsonElement>("/api/feedings/recent")).EnumerateArray().ToList();
 
     private static async Task<JsonElement> Day(HttpClient client, Guid animal, string query = "") =>
         (await client.GetFromJsonAsync<JsonElement>($"/api/feeding-days{query}")).EnumerateArray()

@@ -60,10 +60,12 @@ export const maxToday = {
       status: "Overdue",
     },
   ],
+  next: { date: "2026-12-26", time: "17:00:00" },
 };
 
 export const mealOfNancy = {
   id: "meal",
+  animalId: "max",
   kind: "Meal",
   foodType: "brokken",
   amount: 62.5,
@@ -87,6 +89,7 @@ export const server = setupServer(
   http.get("/api/animals/max", () => HttpResponse.json(max)),
   http.get("/api/animals/max/schedule", () => HttpResponse.json(maxSchedule)),
   http.get("/api/feeding-days", () => HttpResponse.json([maxToday])),
+  http.get("/api/feedings/recent", () => HttpResponse.json([mealOfNancy])),
   http.get("/api/animals/max/feedings", () =>
     HttpResponse.json({ feedings: [mealOfNancy], hasMore: false }),
   ),
