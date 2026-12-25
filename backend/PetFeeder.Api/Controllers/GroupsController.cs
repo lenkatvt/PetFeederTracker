@@ -5,7 +5,7 @@ using PetFeeder.Api.Services;
 
 namespace PetFeeder.Api.Controllers;
 
-public record MemberDto(Guid UserId, string Name, GroupRole Role, bool IsMe);
+public record MemberDto(Guid UserId, string Name, GroupRole Role, bool IsMe, Guid? PhotoId);
 
 /// <param name="Members">Owners first, then by name.</param>
 /// <param name="InvitationsUntil">Until when an open link works. Null when there is none, or when the caller may not invite.</param>
@@ -18,7 +18,9 @@ public record GroupDto(
         return new GroupDto(
             visible.Group.Id, visible.Group.Name, visible.CanInvite, visible.CanManage,
             visible.Group.Memberships
-                .Select(m => new MemberDto(m.UserId, seen.Names[m.UserId], m.Role, m.UserId == visible.UserId))
+                .Select(m => new MemberDto(
+                    m.UserId, seen.People[m.UserId].DisplayName, m.Role, m.UserId == visible.UserId,
+                    seen.People[m.UserId].PhotoId))
                 .OrderByDescending(m => m.Role).ThenBy(m => m.Name, StringComparer.InvariantCultureIgnoreCase)
                 .ToList(),
             visible.CanInvite ? seen.InvitationsUntil : null);

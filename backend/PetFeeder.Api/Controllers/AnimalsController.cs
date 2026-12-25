@@ -43,7 +43,7 @@ public record ShareAnimalDto(Guid? GroupId);
 [Route("api/animals")]
 public class AnimalsController(AnimalService animals) : ControllerBase
 {
-    private const int MaxPhotoBytes = 2 * 1024 * 1024;
+    public const int MaxPhotoBytes = 2 * 1024 * 1024;
 
     [HttpGet]
     public async Task<IEnumerable<AnimalDto>> List(CancellationToken cancellationToken) =>

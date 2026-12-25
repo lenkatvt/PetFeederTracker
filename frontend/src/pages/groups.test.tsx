@@ -12,8 +12,8 @@ const asMember: Group = {
   canInvite: false,
   canManage: false,
   members: [
-    { userId: "nancy", name: "Nancy", role: "Owner", isMe: false },
-    { userId: "0199-bob", name: "Bob", role: "Member", isMe: true },
+    { userId: "nancy", name: "Nancy", role: "Owner", isMe: false, photoId: null },
+    { userId: "0199-bob", name: "Bob", role: "Member", isMe: true, photoId: null },
   ],
 };
 

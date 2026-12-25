@@ -47,6 +47,7 @@ builder.Services.AddSingleton<IPushSender>(services => new WebPushSender(
     services.GetRequiredService<ILogger<WebPushSender>>()));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ProfileService>();
+builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<AnimalService>();
 builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<ScheduleService>();

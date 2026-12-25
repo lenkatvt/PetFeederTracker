@@ -38,6 +38,14 @@ public class UserProfile
         return new UserProfile(identitySubject, name, DefaultTimeZone) { Id = Guid.CreateVersion7() };
     }
 
+    /// <summary>Returns the photo that is no longer used, so its file can be deleted.</summary>
+    public Guid? ChangePhoto(Guid? photoId)
+    {
+        var previous = PhotoId;
+        PhotoId = photoId;
+        return previous;
+    }
+
     public void ChangePreferences(string displayName, Language language, Theme theme, string timeZone)
     {
         var newName = Guard.RequiredText(displayName, DisplayNameMaxLength, "The name");

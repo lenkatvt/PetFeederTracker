@@ -2,6 +2,7 @@ import { UserMinus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ChoiceField } from "@/components/ChoiceField";
+import { PersonPicture } from "@/components/PersonPicture";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import {
   AlertDialog,
@@ -29,6 +30,7 @@ export function MemberList({ group }: { group: Group }) {
         <ul className="divide-y">
           {group.members.map((member) => (
             <li key={member.userId} className="flex min-h-16 items-center gap-2 py-2">
+              <PersonPicture {...member} />
               <span className="min-w-0 flex-1 font-medium break-words">
                 {member.name}
                 {member.isMe && ` (${t.groups.me})`}

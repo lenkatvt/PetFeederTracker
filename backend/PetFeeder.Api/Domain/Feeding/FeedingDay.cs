@@ -31,7 +31,8 @@ public record FeedingDay(DateOnly Date, IReadOnlyList<DayMoment> Moments, Planne
         var planned = versions
             .SelectMany(v => v.Moments
                 .Where(m => m.Days.Includes(date) && v.AppliesAt(m.PlannedAt(date, timeZone))))
-            .OrderBy(m => m.Time)
+            // A fixed order for two kinds of food at the same time.
+            .OrderBy(m => m.Time).ThenBy(m => m.Portion.FoodType, StringComparer.OrdinalIgnoreCase)
             .ToList();
         var known = versions.SelectMany(v => v.Moments).ToDictionary(m => m.Id);
 

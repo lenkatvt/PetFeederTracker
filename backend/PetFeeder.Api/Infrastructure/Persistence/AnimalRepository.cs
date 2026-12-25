@@ -44,6 +44,9 @@ public class AnimalRepository(PetFeederDbContext db) : IAnimalRepository
             g => g.Key, IReadOnlyDictionary<Guid, string> (g) => g.ToDictionary(p => p.Id, p => p.DisplayName));
     }
 
+    public async Task<IReadOnlyList<Animal>> ListOwnedAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        await db.Animals.Include(a => a.Weights).Where(a => a.OwnerId == ownerId).ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Animal>> ListSharedAsync(Guid groupId, CancellationToken cancellationToken) =>
         await db.Animals.Where(a => a.GroupId == groupId).ToListAsync(cancellationToken);
 

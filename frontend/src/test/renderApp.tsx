@@ -11,6 +11,7 @@ export const auth = {
   register: vi.fn(),
   changePassword: vi.fn(),
   logout: vi.fn(),
+  deleteLogin: vi.fn(),
 };
 
 export function renderApp(path = "/", status: AuthStatus = "authenticated") {

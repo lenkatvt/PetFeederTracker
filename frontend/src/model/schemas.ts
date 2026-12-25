@@ -11,14 +11,18 @@ export const profileFormSchema = displayPreferencesSchema.extend({
   displayName: z.string().trim().min(1).max(50),
 });
 
-export const profileSchema = profileFormSchema.extend({ id: z.string(), timeZone: z.string() });
+export const profileSchema = profileFormSchema.extend({
+  id: z.string(),
+  timeZone: z.string(),
+  photoId: z.string().nullable(),
+});
 
 export type Language = z.infer<typeof languageSchema>;
 export type Theme = z.infer<typeof themeSchema>;
 export type DisplayPreferences = z.infer<typeof displayPreferencesSchema>;
 export type ProfileForm = z.infer<typeof profileFormSchema>;
 export type Profile = z.infer<typeof profileSchema>;
-export type ProfileUpdate = Omit<Profile, "id">;
+export type ProfileUpdate = Omit<Profile, "id" | "photoId">;
 
 export const speciesSchema = z.object({
   code: z.string(),
@@ -97,6 +101,7 @@ const memberSchema = z.object({
   name: z.string(),
   role: z.enum(GROUP_ROLES),
   isMe: z.boolean(),
+  photoId: z.string().nullable(),
 });
 
 export const groupSchema = z.object({

@@ -15,6 +15,8 @@ public interface IAnimalRepository
     Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<Guid, string>>> ListPeopleAsync(
         IReadOnlyCollection<Guid> animalIds, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Animal>> ListOwnedAsync(Guid ownerId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Animal>> ListSharedAsync(Guid groupId, CancellationToken cancellationToken);
 
     void Add(Animal animal);

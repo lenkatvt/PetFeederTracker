@@ -104,7 +104,9 @@ De dag is voltooid als alle momenten van die dag voltooid zijn. 90% en 60 minute
 | Methode en pad | Doel |
 |---|---|
 | `GET, PUT, DELETE /api/me` | Profiel en voorkeuren, account verwijderen |
-| `GET /api/me/export` | Eigen gegevens als JSON |
+| `PUT, DELETE /api/me/photo` | Profielfoto |
+| `GET /api/users/{id}/photo` | Foto van jezelf of van iemand uit je groepen |
+| `GET /api/me/export` | Eigen gegevens als JSON, met foto's |
 | `GET /api/feedings/recent` | De laatste vijf registraties van alle zichtbare dieren |
 | `GET, POST /api/animals` | Mijn zichtbare dieren, toevoegen |
 | `GET, PUT, DELETE /api/animals/{id}` | Profiel van een dier |
@@ -147,7 +149,7 @@ Fouten komen terug als `ProblemDetails`.
 
 Een privédier is alleen zichtbaar voor de eigenaar. Alleen de eigenaar van een dier deelt of verwijdert het. Wie de groep verlaat of eruit gehaald wordt, neemt de eigen dieren mee; die worden weer privé. Wat je niet mag zien geeft `404`, wat je wel ziet maar niet mag doen `403`.
 
-Bij het verwijderen van een account verdwijnen de privédieren. Registraties in groepen blijven staan als "verwijderde gebruiker". Wie eigenaar is van een groep of een gedeeld dier, draagt die eerst over of verwijdert die.
+Bij het verwijderen van een account verdwijnen alle eigen dieren, ook de gedeelde, met hun schema's, geschiedenis en foto's. Registraties bij dieren van anderen blijven staan zonder naam. De enige eigenaar van een groep met andere leden maakt eerst iemand anders eigenaar of verwijdert de groep. De login verwijdert de gebruiker daarna zelf op de pagina van Keycloak ([ADR 8](adr/0008-login-verwijderen-bij-keycloak.md)).
 
 ## 7. Informatie per diersoort (JSON)
 

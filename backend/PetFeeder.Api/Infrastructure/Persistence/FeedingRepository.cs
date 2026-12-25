@@ -32,6 +32,13 @@ public class FeedingRepository(PetFeederDbContext db) : IFeedingRepository
         await Present().Where(r => animalIds.Contains(r.AnimalId) && r.PlannedDate == date)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<FeedingRecord>> ListOfUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.FeedingRecords
+            .Where(r => r.FedByUserId == userId || r.RegisteredByUserId == userId
+                || db.Animals.Any(a => a.Id == r.AnimalId && a.OwnerId == userId))
+            .OrderBy(r => r.FedAt)
+            .ToListAsync(cancellationToken);
+
     public void Add(FeedingRecord feeding) => db.FeedingRecords.Add(feeding);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);

@@ -65,7 +65,7 @@ describe("settings", () => {
     server.use(
       http.put("/api/me", async ({ request }) => {
         sent = await request.json();
-        return HttpResponse.json({ id: bob.id, ...(sent as object) });
+        return HttpResponse.json({ ...bob, ...(sent as object) });
       }),
     );
     renderApp("/settings");

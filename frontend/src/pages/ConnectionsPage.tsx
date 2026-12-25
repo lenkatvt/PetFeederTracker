@@ -1,6 +1,7 @@
 import { ChevronRight, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { GroupNameForm } from "@/components/groups/GroupNameForm";
+import { PersonPicture } from "@/components/PersonPicture";
 import { QueryGate } from "@/components/QueryGate";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAnimals } from "@/hooks/useAnimals";
@@ -84,11 +85,11 @@ function GroupList({ groups }: { groups: Group[] }) {
 /** Everyone the user shares a group with, each person once. */
 function People({ groups }: { groups: Group[] }) {
   const t = useTranslations();
-  const people = new Map<string, { name: string; groups: string[] }>();
+  const people = new Map<string, { name: string; photoId: string | null; groups: string[] }>();
   for (const group of groups) {
-    for (const { userId, name, isMe } of group.members) {
+    for (const { userId, name, photoId, isMe } of group.members) {
       if (isMe) continue;
-      const person = people.get(userId) ?? { name, groups: [] };
+      const person = people.get(userId) ?? { name, photoId, groups: [] };
       person.groups.push(group.name);
       people.set(userId, person);
     }
@@ -103,9 +104,12 @@ function People({ groups }: { groups: Group[] }) {
         {[...people]
           .toSorted(([, a], [, b]) => a.name.localeCompare(b.name, t.locale))
           .map(([userId, person]) => (
-            <li key={userId} className="py-3 break-words">
-              <span className="block font-medium">{person.name}</span>
-              <span className="text-muted-foreground">{person.groups.join(", ")}</span>
+            <li key={userId} className="flex items-center gap-3 py-3">
+              <PersonPicture userId={userId} name={person.name} photoId={person.photoId} />
+              <span className="min-w-0 break-words">
+                <span className="block font-medium">{person.name}</span>
+                <span className="text-muted-foreground">{person.groups.join(", ")}</span>
+              </span>
             </li>
           ))}
       </ul>

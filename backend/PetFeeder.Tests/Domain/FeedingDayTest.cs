@@ -45,6 +45,14 @@ public class FeedingDayTest
         Assert.Equal((Friday, expected), (day.Date, day.Status));
     }
 
+    [Fact]
+    public void FoodAtTheSameTimeShouldHaveAFixedOrder()
+    {
+        var day = Day(Utc(9, 0), Schedule(Earlier, At(12, food: "tuna"), At(12), At(8, food: "Zucchini"), At(12, food: "Beef")));
+
+        Assert.Equal(["Zucchini", "Beef", "Kibble", "tuna"], day.Moments.Select(m => m.Moment.Portion.FoodType));
+    }
+
     [Theory]
     [InlineData(1, FeedingStatus.Partial)]
     [InlineData(89, FeedingStatus.Partial)]

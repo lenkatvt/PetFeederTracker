@@ -5,9 +5,9 @@ using PetFeeder.Api.Domain.Users;
 
 namespace PetFeeder.Api.Services;
 
-/// <param name="Names">The name of every member.</param>
+/// <param name="People">The profile of every member.</param>
 /// <param name="InvitationsUntil">When the last open invitation expires, or null when there is none.</param>
-public record SeenGroup(VisibleGroup Visible, IReadOnlyDictionary<Guid, string> Names, DateTime? InvitationsUntil);
+public record SeenGroup(VisibleGroup Visible, IReadOnlyDictionary<Guid, UserProfile> People, DateTime? InvitationsUntil);
 
 public record SeenInvitation(Guid GroupId, string GroupName, bool AlreadyMember);
 
@@ -161,7 +161,7 @@ public class GroupService(
         IReadOnlyCollection<VisibleGroup> found, CancellationToken cancellationToken)
     {
         var people = found.SelectMany(v => v.Group.Memberships).Select(m => m.UserId).Distinct().ToList();
-        var names = await users.ListNamesAsync(people, cancellationToken);
-        return found.Select(v => new SeenGroup(v, names, v.Group.InvitationsUntil(Now))).ToList();
+        var profilesById = await users.ListAsync(people, cancellationToken);
+        return found.Select(v => new SeenGroup(v, profilesById, v.Group.InvitationsUntil(Now))).ToList();
     }
 }

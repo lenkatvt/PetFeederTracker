@@ -2,17 +2,17 @@ import { Pencil } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { AnimalPicture } from "@/components/animals/AnimalPicture";
 import { DeleteAnimalButton } from "@/components/animals/DeleteAnimalButton";
-import { PhotoButtons } from "@/components/animals/PhotoButtons";
 import { FeedingHistory } from "@/components/feeding/FeedingHistory";
 import { TodayCards } from "@/components/feeding/TodayCards";
 import { ShareAnimalCard } from "@/components/groups/ShareAnimalCard";
 import { AnimalReminderCard } from "@/components/reminders/AnimalReminderCard";
 import { AnimalSchedule } from "@/components/schedule/AnimalSchedule";
 import { BackLink } from "@/components/BackLink";
+import { PhotoButtons } from "@/components/PhotoButtons";
 import { QueryGate } from "@/components/QueryGate";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useAnimal, useSpeciesName } from "@/hooks/useAnimals";
+import { useAnimal, useChangePhoto, useSpeciesName } from "@/hooks/useAnimals";
 import { useFeedingDays } from "@/hooks/useFeedings";
 import { useGroupOf } from "@/hooks/useGroups";
 import { useTranslations } from "@/hooks/useTranslations";
@@ -43,6 +43,7 @@ function AnimalProfile({ animal }: { animal: Animal }) {
   const t = useTranslations();
   const speciesName = useSpeciesName();
   const group = useGroupOf(animal);
+  const changePhoto = useChangePhoto(animal.id);
 
   return (
     <div className="flex flex-col gap-5">
@@ -66,7 +67,7 @@ function AnimalProfile({ animal }: { animal: Animal }) {
             <Pencil aria-hidden />
             {t.animals.edit}
           </Link>
-          <PhotoButtons animal={animal} />
+          <PhotoButtons hasPhoto={animal.photoId !== null} changePhoto={changePhoto} />
         </div>
       )}
       <AnimalToday animal={animal} />

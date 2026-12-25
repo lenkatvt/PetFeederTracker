@@ -1,15 +1,19 @@
+import type { UseMutationResult } from "@tanstack/react-query";
 import { Camera, Trash2 } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { useChangePhoto } from "@/hooks/useAnimals";
 import { useTranslations } from "@/hooks/useTranslations";
-import type { Animal } from "@/model/schemas";
 
-export function PhotoButtons({ animal }: { animal: Animal }) {
+interface PhotoButtonsProps {
+  hasPhoto: boolean;
+  /** Stores a new photo, or removes it when there is none. */
+  changePhoto: UseMutationResult<unknown, Error, File | null>;
+}
+
+export function PhotoButtons({ hasPhoto, changePhoto }: PhotoButtonsProps) {
   const t = useTranslations();
-  const changePhoto = useChangePhoto(animal.id);
   const fileInput = useRef<HTMLInputElement>(null);
-  const label = animal.photoId ? t.photo.change : t.photo.add;
+  const label = hasPhoto ? t.photo.change : t.photo.add;
 
   return (
     <div className="flex flex-wrap gap-3">
@@ -34,7 +38,7 @@ export function PhotoButtons({ animal }: { animal: Animal }) {
         <Camera aria-hidden />
         {changePhoto.isPending ? t.photo.saving : label}
       </Button>
-      {animal.photoId && (
+      {hasPhoto && (
         <Button
           variant="ghost"
           disabled={changePhoto.isPending}

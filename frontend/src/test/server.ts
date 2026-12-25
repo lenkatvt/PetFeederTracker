@@ -8,6 +8,7 @@ export const bob: Profile = {
   language: "Dutch",
   theme: "System",
   timeZone: "Europe/Brussels",
+  photoId: null,
 };
 
 export const max: Animal = {
@@ -86,8 +87,8 @@ export const family: Group = {
   canInvite: true,
   canManage: true,
   members: [
-    { userId: bob.id, name: "Bob", role: "Owner", isMe: true },
-    { userId: "nancy", name: "Nancy", role: "Member", isMe: false },
+    { userId: bob.id, name: "Bob", role: "Owner", isMe: true, photoId: null },
+    { userId: "nancy", name: "Nancy", role: "Member", isMe: false, photoId: null },
   ],
   invitationsUntil: null,
 };

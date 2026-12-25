@@ -19,6 +19,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: () => void keycloak.login(),
     register: () => void keycloak.register(),
     changePassword: () => void keycloak.login({ action: "UPDATE_PASSWORD" }),
+    deleteLogin: () =>
+      void keycloak.login({ action: "delete_account", redirectUri: window.location.origin }),
     logout: () => void keycloak.logout({ redirectUri: window.location.origin }),
   };
 

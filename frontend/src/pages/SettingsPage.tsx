@@ -1,7 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck, KeyRound, LogOut, TriangleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { DataCard } from "@/components/account/DataCard";
 import { ChoiceField } from "@/components/ChoiceField";
+import { PersonPicture } from "@/components/PersonPicture";
+import { PhotoButtons } from "@/components/PhotoButtons";
 import { QueryGate } from "@/components/QueryGate";
 import { DeviceCard } from "@/components/reminders/DeviceCard";
 import { Button } from "@/components/ui/button";
@@ -9,7 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
-import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
+import { useChangeProfilePhoto, useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { useTurnOffDevice } from "@/hooks/useReminders";
 import { useTranslations } from "@/hooks/useTranslations";
 import { profileFormSchema, themeSchema, type Profile } from "@/model/schemas";
@@ -47,6 +50,7 @@ export function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+      <DataCard />
     </>
   );
 }
@@ -54,6 +58,7 @@ export function SettingsPage() {
 function ProfileSettings({ profile }: { profile: Profile }) {
   const t = useTranslations();
   const update = useUpdateProfile();
+  const changePhoto = useChangeProfilePhoto();
   const { register, handleSubmit, formState } = useForm({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
@@ -66,13 +71,22 @@ function ProfileSettings({ profile }: { profile: Profile }) {
 
   return (
     <Card>
-      <CardContent>
+      <CardContent className="flex flex-col gap-6">
+        <h2 className="text-xl">{t.settings.profile}</h2>
+        <div className="flex flex-wrap items-center gap-4">
+          <PersonPicture
+            userId={profile.id}
+            name={profile.displayName}
+            photoId={profile.photoId}
+            className="size-20 text-3xl"
+          />
+          <PhotoButtons hasPhoto={profile.photoId !== null} changePhoto={changePhoto} />
+        </div>
         <form
           noValidate
           className="flex flex-col gap-6"
           onSubmit={handleSubmit((form) => update.mutate({ ...form, timeZone: profile.timeZone }))}
         >
-          <h2 className="text-xl">{t.settings.profile}</h2>
           <Field data-invalid={nameIsInvalid}>
             <FieldLabel htmlFor="displayName">{t.settings.name}</FieldLabel>
             <Input

@@ -20,6 +20,11 @@ public interface IFeedingRepository
     Task<IReadOnlyList<FeedingRecord>> ListPlannedForAsync(
         IReadOnlyCollection<Guid> animalIds, DateOnly date, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Of the user's own animals, and what the user gave or registered for others. The oldest first, also what was undone.
+    /// </summary>
+    Task<IReadOnlyList<FeedingRecord>> ListOfUserAsync(Guid userId, CancellationToken cancellationToken);
+
     void Add(FeedingRecord feeding);
 
     Task SaveChangesAsync(CancellationToken cancellationToken);

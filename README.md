@@ -2,7 +2,7 @@
 
 Zie wie welk dier al eten gaf, en wat er nog moet gebeuren.
 
-Klaar: inloggen, profielinstellingen, dieren beheren, voedingsschema's, voedingen registreren, het dashboard, groepen en meldingen. Offline gebruik volgt.
+Klaar: inloggen, profiel en instellingen, dieren beheren, voedingsschema's, voedingen registreren, het dashboard, groepen en meldingen. Offline gebruik volgt.
 
 - [Architectuur](docs/architectuur.md), [huisstijl](docs/design/huisstijl.md), [beslissingen](docs/adr) en [woordenlijst](GLOSSARY.md)
 - `backend/`: ASP.NET Core API met SQLite. `frontend/`: React. `infrastructure/`: lokale Docker-opstelling.
@@ -33,7 +33,17 @@ Anders maak je er een:
 docker compose -f infrastructure/docker-compose.yml up -d keycloak
 ```
 
-Die tweede manier maakt ook de lokale testgebruiker `bob` uit `infrastructure/keycloak/petfeeder-realm.json`. Gebruik dat bestand nooit voor een server op het internet.
+Een Keycloak van vóór 25 december 2026 leest nieuwe instellingen niet vanzelf in. Werk hem één keer bij; je geeft dan de naam en het wachtwoord van de Keycloak-beheerder in. Accounts blijven bestaan. Heet je container anders, pas dan `petfeeder-keycloak` aan.
+
+```powershell
+docker cp infrastructure/keycloak-update.sh petfeeder-keycloak:/tmp/keycloak-update.sh
+```
+
+```powershell
+docker exec -it petfeeder-keycloak bash /tmp/keycloak-update.sh
+```
+
+`docker compose` maakt ook de lokale testgebruiker `bob` uit `infrastructure/keycloak/petfeeder-realm.json`. Gebruik dat bestand nooit voor een server op het internet.
 
 **3. API**, op http://localhost:5080. In Docker, zonder .NET te installeren:
 

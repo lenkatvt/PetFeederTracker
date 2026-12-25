@@ -311,7 +311,7 @@ const nl = {
     title: "Instellingen",
     profile: "Profiel",
     name: "Naam",
-    nameHint: "Deze naam zien de mensen met wie je dieren deelt.",
+    nameHint: "Je naam en je foto zien de mensen uit je groepen.",
     nameInvalid: "Vul een naam in van 1 tot 50 tekens.",
     language: "Taal",
     theme: "Weergave",
@@ -324,6 +324,24 @@ const nl = {
     accountText: "Je wachtwoord beheer je op de beveiligde loginpagina.",
     changePassword: "Wachtwoord wijzigen",
     logout: "Uitloggen",
+  },
+  account: {
+    data: "Je gegevens",
+    exportText:
+      "Download alles wat de app over jou bewaart, ook je dieren, hun geschiedenis en foto's. Je e-mailadres en wachtwoord staan alleen bij de loginpagina.",
+    export: "Gegevens downloaden",
+    exported: "Het bestand is gemaakt. Kijk bij je downloads.",
+    exportFailed: "Downloaden is niet gelukt. Probeer het opnieuw.",
+    delete: "Account verwijderen",
+    deleteText:
+      "Je dieren verdwijnen met hun schema's, geschiedenis en foto's, ook voor de mensen met wie je ze deelt. Wat je bij dieren van anderen registreerde, blijft staan zonder je naam.",
+    onlyOwner:
+      "Je bent de enige eigenaar van een groep met andere leden. Maak eerst iemand anders eigenaar, of verwijder de groep:",
+    deleteTitle: "Alles verwijderen?",
+    deleteWarning:
+      "Je gegevens en je dieren verdwijnen meteen, en dat kan niet ongedaan worden gemaakt. Daarna bevestig je op de loginpagina met je wachtwoord dat ook je login weg mag.",
+    deleteConfirm: "Ja, alles verwijderen",
+    deleteFailed: "Verwijderen is niet gelukt. Er is niets verwijderd. Probeer het opnieuw.",
   },
   profileError: "We kunnen je profiel niet laden.",
   notFound: { title: "Deze pagina bestaat niet", home: "Naar home" },
@@ -639,7 +657,7 @@ const en: Translations = {
     title: "Settings",
     profile: "Profile",
     name: "Name",
-    nameHint: "The people you share animals with see this name.",
+    nameHint: "The people in your groups see your name and your photo.",
     nameInvalid: "Enter a name of 1 to 50 characters.",
     language: "Language",
     theme: "Appearance",
@@ -652,6 +670,24 @@ const en: Translations = {
     accountText: "You manage your password on the secure login page.",
     changePassword: "Change password",
     logout: "Log out",
+  },
+  account: {
+    data: "Your data",
+    exportText:
+      "Download everything the app stores about you, including your animals, their history and photos. Only the login page has your e-mail address and password.",
+    export: "Download my data",
+    exported: "The file is ready. Look in your downloads.",
+    exportFailed: "Downloading failed. Please try again.",
+    delete: "Delete account",
+    deleteText:
+      "Your animals disappear with their schedules, history and photos, also for the people you share them with. What you registered for animals of others stays, without your name.",
+    onlyOwner:
+      "You are the only owner of a group with other members. Make someone else an owner first, or delete the group:",
+    deleteTitle: "Delete everything?",
+    deleteWarning:
+      "Your data and your animals disappear at once, and this cannot be undone. After that you confirm with your password on the login page that your login may go too.",
+    deleteConfirm: "Yes, delete everything",
+    deleteFailed: "Deleting failed. Nothing was deleted. Please try again.",
   },
   profileError: "We can't load your profile.",
   notFound: { title: "This page does not exist", home: "Go to home" },
