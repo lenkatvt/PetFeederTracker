@@ -1,4 +1,180 @@
 {
   "code": "ferret",
-  "name": { "nl": "Fret", "en": "Ferret" }
+  "name": {
+    "nl": "Fret",
+    "en": "Ferret"
+  },
+  "lastReviewed": "2026-12-25",
+  "sections": {
+    "general": [
+      {
+        "text": {
+          "nl": "Fretten zijn echte vleeseters. Hun darmen zijn kort en gemaakt om vlees te verteren.",
+          "en": "Ferrets are true meat eaters. Their intestines are short and made to digest meat."
+        },
+        "sourceIds": [
+          "licg",
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Fretten zijn actief en nieuwsgierig. Laat ze elke dag loslopen in een veilige ruimte.",
+          "en": "Ferrets are active and curious. Let them run free in a safe room every day."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "feeding": [
+      {
+        "text": {
+          "nl": "Geef goed voer dat speciaal voor fretten gemaakt is, met veel dierlijke eiwitten en vet.",
+          "en": "Give good food made especially for ferrets, with a lot of animal protein and fat."
+        },
+        "sourceIds": [
+          "licg",
+          "rspca-australia"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Fretten eten veel kleine maaltijden per dag. Zorg dat er altijd wat voer staat.",
+          "en": "Ferrets eat many small meals a day. Make sure there is always some food."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zorg altijd voor vers water.",
+          "en": "Always provide fresh water."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      }
+    ],
+    "avoid": [
+      {
+        "text": {
+          "nl": "Fruit, groenten, brood, granen en suiker. Fretten verteren dat niet goed en hun darmen kunnen verstopt raken.",
+          "en": "Fruit, vegetables, bread, grains and sugar. Ferrets do not digest these well and their intestines can get blocked."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "rspca-australia"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Hondenvoer en gewoon kattenvoer. Daar zit te weinig in wat een fret nodig heeft.",
+          "en": "Dog food and ordinary cat food. They contain too little of what a ferret needs."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "rspca-australia"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Melkproducten en chocolade. Ook druiven en rozijnen zijn mogelijk giftig.",
+          "en": "Dairy products and chocolate. Grapes and raisins may be toxic too."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "licg-vergiftiging"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "text": {
+          "nl": "Kijk na of je fret eten verstopt, want dat bederft.",
+          "en": "Check whether your ferret hides food, because it spoils."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Staart je fret voor zich uit, is hij zwak in de achterpoten of moeilijk wakker te krijgen? Dat kan een te lage bloedsuiker zijn. Bel de dierenarts.",
+          "en": "Does your ferret stare into space, have weak hind legs or wake up with difficulty? This can be low blood sugar. Call the vet."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Heb je griep? Vermijd dan contact, want je kunt je fret besmetten en omgekeerd.",
+          "en": "Do you have the flu? Avoid contact, because you can infect your ferret and the other way round."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef geen speelgoed van rubber, latex of schuim. Fretten eten het op, en dat kan levensgevaarlijk zijn.",
+          "en": "Do not give toys made of rubber, latex or foam. Ferrets eat them, and that can be life-threatening."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      }
+    ],
+    "care": [
+      {
+        "text": {
+          "nl": "Laat je fret elk jaar inenten tegen hondenziekte, met een vaccin dat geschikt is voor fretten.",
+          "en": "Have your ferret vaccinated against distemper every year, with a vaccine that is suitable for ferrets."
+        },
+        "sourceIds": [
+          "licg",
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Een vrouwtje moet gesteriliseerd worden of een hormoonbehandeling krijgen. Anders kan ze ernstig ziek worden.",
+          "en": "A female must be neutered or get a hormone treatment. Otherwise she can become seriously ill."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "licg"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "licg",
+      "title": "Fret",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/overige-dieren/fret/"
+    },
+    {
+      "id": "huisdierwijzer",
+      "title": "Huisdierwijzer fret",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/huisdierwijzers/zoogdieren/fret"
+    },
+    {
+      "id": "rspca-australia",
+      "title": "What should I feed my ferrets?",
+      "publisher": "RSPCA Australia",
+      "url": "https://kb.rspca.org.au/categories/companion-animals/other-pets/ferrets/what-should-i-feed-my-ferrets"
+    },
+    {
+      "id": "licg-vergiftiging",
+      "title": "Vergiftiging bij huisdieren",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/vergiftiging-bij-huisdieren/"
+    }
+  ]
 }

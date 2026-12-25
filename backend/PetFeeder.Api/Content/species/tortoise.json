@@ -1,4 +1,194 @@
 {
   "code": "tortoise",
-  "name": { "nl": "Landschildpad", "en": "Tortoise" }
+  "name": {
+    "nl": "Landschildpad",
+    "en": "Tortoise"
+  },
+  "lastReviewed": "2026-12-25",
+  "sections": {
+    "general": [
+      {
+        "text": {
+          "nl": "Deze tips gaan over Europese landschildpadden. Tropische soorten hebben andere zorg nodig: vraag raad aan een dierenarts die reptielen kent.",
+          "en": "These tips are about European tortoises. Tropical species need different care: ask a vet who knows reptiles."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Landschildpadden kunnen 60 tot 80 jaar oud worden.",
+          "en": "Tortoises can live 60 to 80 years."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "feeding": [
+      {
+        "text": {
+          "nl": "Landschildpadden eten vooral planten. Geef veel onkruid, zoals paardenbloem, klaver en weegbree, en altijd vers hooi.",
+          "en": "Tortoises mainly eat plants. Give a lot of weeds, such as dandelion, clover and plantain, and always fresh hay."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "british-chelonia-group"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Vul aan met bladgroenten, zoals andijvie, witloof of paksoi. Wissel af.",
+          "en": "Add leafy vegetables, such as endive, chicory or pak choi. Vary them."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Voer een volwassen schildpad vijf tot zes keer per week in de periode dat ze actief is. Jonge en drachtige dieren hebben meer nodig.",
+          "en": "Feed an adult tortoise five to six times a week in the period when they are active. Young and pregnant animals need more."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef extra kalk, bijvoorbeeld sepia, en vitaminen- en mineralenpoeder voor reptielen. Vraag je dierenarts hoeveel.",
+          "en": "Give extra calcium, for example cuttlebone, and vitamin and mineral powder for reptiles. Ask your vet how much."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "british-chelonia-group"
+        ]
+      }
+    ],
+    "avoid": [
+      {
+        "text": {
+          "nl": "Honden- en kattenvoer. Te veel eiwit kan de nieren schaden.",
+          "en": "Dog and cat food. Too much protein can damage the kidneys."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "british-chelonia-group"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Brood, melk en kaas.",
+          "en": "Bread, milk and cheese."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Veel fruit of komkommer. Af en toe een beetje mag, zonder pitten.",
+          "en": "A lot of fruit or cucumber. A little now and then is fine, without pips or stones."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "british-chelonia-group"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Taxus en andere giftige planten, en planten waarop bestrijdingsmiddelen zijn gebruikt.",
+          "en": "Yew and other toxic plants, and plants treated with pesticides."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "text": {
+          "nl": "Binnen heeft je schildpad een uv-B-lamp nodig. Zonder uv-B neemt ze kalk niet goed op en kan haar schild zacht worden of vervormen.",
+          "en": "Indoors, your tortoise needs a UV-B lamp. Without UV-B they do not absorb calcium well and the shell can become soft or deformed."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Net voor, tijdens en net na de winterslaap eten schildpadden niet.",
+          "en": "Just before, during and just after hibernation, tortoises do not eat."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Alleen gezonde dieren die oud genoeg zijn (ouder dan 1 à 3 jaar) kunnen een winterslaap aan. Vraag vooraf raad aan een dierenarts.",
+          "en": "Only healthy animals that are old enough (older than 1 to 3 years) can hibernate. Ask a vet for advice first."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Eet of poept je schildpad niet buiten de winterslaap? Ga naar de dierenarts. Een verstopping kan dodelijk zijn.",
+          "en": "Is your tortoise not eating or passing droppings outside hibernation? Go to the vet. A blockage can be deadly."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "british-chelonia-group"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Gebruik geen rattengif of slakkenkorrels in de tuin. Ook een slak die gif at, is gevaarlijk.",
+          "en": "Do not use rat poison or slug pellets in the garden. A slug that ate poison is dangerous too."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "british-chelonia-group"
+        ]
+      }
+    ],
+    "care": [
+      {
+        "text": {
+          "nl": "Leg het eten op een plank of lage schaal. Zo eet je schildpad geen bodembedekking mee, want die kan de darmen verstoppen.",
+          "en": "Put the food on a board or low dish. That way your tortoise does not eat bedding, which can block the intestines."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zet een ondiepe bak water klaar om te drinken en te baden, waar je schildpad makkelijk uit kan.",
+          "en": "Provide a shallow tray of water for drinking and bathing, which your tortoise can leave easily."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "british-chelonia-group"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "huisdierwijzer",
+      "title": "Huisdierwijzer landschildpad",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/huisdierwijzers/reptielen/landschildpad"
+    },
+    {
+      "id": "british-chelonia-group",
+      "title": "Care of Mediterranean tortoises",
+      "publisher": "British Chelonia Group",
+      "url": "https://archive.britishcheloniagroup.org.uk/caresheets/caremed"
+    }
+  ]
 }

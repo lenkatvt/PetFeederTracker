@@ -35,6 +35,35 @@ public class AnimalsControllerTest(PetFeederApi api) : IClassFixture<PetFeederAp
         Assert.Equal("Cat", species[0].GetProperty("name").GetProperty("en").GetString());
     }
 
+    [Theory]
+    [InlineData("cat")]
+    [InlineData("chicken")]
+    [InlineData("degu")]
+    [InlineData("dog")]
+    [InlineData("ferret")]
+    [InlineData("hamster")]
+    [InlineData("tortoise")]
+    [InlineData("turtle")]
+    public async Task SpeciesInfo_WhenOpened_ThenHasAdviceInEverySectionWithSources(string code)
+    {
+        var info = await _bob.GetFromJsonAsync<JsonElement>($"/api/species/{code}");
+
+        Assert.Equal(code, Text(info, "code"));
+        Assert.Matches(@"^\d{4}-\d\d-\d\d$", Text(info, "lastReviewed"));
+        Assert.StartsWith("https://", Text(info.GetProperty("sources")[0], "url"));
+        foreach (var section in (string[])["general", "feeding", "avoid", "attention", "care"])
+        {
+            var advice = info.GetProperty("sections").GetProperty(section)[0];
+            Assert.NotEmpty(Text(advice.GetProperty("text"), "nl")!);
+            Assert.NotEmpty(Text(advice.GetProperty("text"), "en")!);
+            Assert.NotEmpty(advice.GetProperty("sourceIds").EnumerateArray());
+        }
+    }
+
+    [Fact]
+    public async Task SpeciesInfo_WhenUnknown_ThenReturnsNotFound() =>
+        Assert.Equal(HttpStatusCode.NotFound, (await _bob.GetAsync("/api/species/dragon")).StatusCode);
+
     [Fact]
     public async Task Add_WhenValid_ThenCanBeFoundByTheOwner()
     {
@@ -186,6 +215,7 @@ public class AnimalsControllerTest(PetFeederApi api) : IClassFixture<PetFeederAp
         var id = await Add(_bob, Max());
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await anyone.GetAsync("/api/species")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anyone.GetAsync("/api/species/dog")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anyone.GetAsync("/api/animals")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anyone.PostAsJsonAsync("/api/animals", Max())).StatusCode);
         await AssertEveryAction(anyone, id, HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized);

@@ -96,7 +96,7 @@ function WeekSchedule({ animals, schedules }: SchedulesProps) {
             type="button"
             aria-pressed={option === day}
             onClick={() => setDay(option)}
-            className="min-h-12 rounded-xl font-bold hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            className="relative min-h-12 rounded-xl font-bold hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             {formatDay(option, t.locale, "short")}
             <span className="sr-only">, {formatDay(option, t.locale, "long")}</span>
@@ -111,12 +111,12 @@ function WeekSchedule({ animals, schedules }: SchedulesProps) {
       ) : (
         <ul className="divide-y rounded-[20px] border bg-card px-4">
           {planned.map(({ animal, moment }) => (
-            <li key={moment.id} className="flex items-center gap-3 py-3">
+            <li key={moment.id} className="flex flex-wrap items-center gap-3 py-3">
               <span className="w-13 shrink-0 font-heading text-lg font-semibold">
                 {moment.time}
               </span>
               <AnimalPicture animal={animal} className="size-11" />
-              <span className="min-w-0 flex-1 break-words">
+              <span className="min-w-24 flex-1 break-words">
                 <span className="block font-bold">{animal.name}</span>
                 <span className="block text-muted-foreground">{describe.portion(moment)}</span>
                 {moment.notes && <span className="block">{moment.notes}</span>}

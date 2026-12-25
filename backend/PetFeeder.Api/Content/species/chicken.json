@@ -1,4 +1,185 @@
 {
   "code": "chicken",
-  "name": { "nl": "Kip", "en": "Chicken" }
+  "name": {
+    "nl": "Kip",
+    "en": "Chicken"
+  },
+  "lastReviewed": "2026-12-25",
+  "sections": {
+    "general": [
+      {
+        "text": {
+          "nl": "Kippen zijn groepsdieren. Houd er nooit één alleen.",
+          "en": "Chickens are group animals. Never keep one alone."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Een kip wordt gemiddeld 10 jaar oud.",
+          "en": "A chicken lives 10 years on average."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "feeding": [
+      {
+        "text": {
+          "nl": "Geef pluimveekorrel of -meel als basis. Een volwassen kip eet meestal 30 tot 100 gram per dag.",
+          "en": "Give poultry pellets or meal as the basis. An adult chicken usually eats 30 to 100 grams a day."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef legvoer alleen aan kippen die leggen. Voor andere kippen zit er te veel kalk in, en dat kan de nieren schaden.",
+          "en": "Give layer feed only to chickens that lay eggs. For other chickens it contains too much calcium, which can damage the kidneys."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Graan is een extraatje: hoogstens 10% van het voer. Kippen worden er snel dik van.",
+          "en": "Grain is an extra: at most 10% of the food. Chickens quickly get fat from it."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Groenten, kruiden en een beetje fruit mogen, rechtstreeks van de snijplank en nooit in contact geweest met dierlijke producten.",
+          "en": "Vegetables, herbs and a little fruit are fine, straight from the cutting board and never in contact with animal products."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zet maagkiezel en schelpengrit klaar. Die helpen bij de vertering en geven kalk voor de eierschaal.",
+          "en": "Provide stomach grit and shell grit. They help digestion and give calcium for the eggshell."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zorg altijd voor vers water. Een dag zonder kan ervoor zorgen dat een kip een tijd stopt met leggen.",
+          "en": "Always provide fresh water. One day without it can make a chicken stop laying for a while."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "avoid": [
+      {
+        "text": {
+          "nl": "Keukenafval, etensresten, vlees, vis en kaas. Dat is verboden, ook voor wie thuis een paar kippen heeft, omdat het dierziekten kan verspreiden.",
+          "en": "Kitchen waste, food scraps, meat, fish and cheese. This is illegal, also if you keep a few chickens at home, because it can spread animal diseases."
+        },
+        "sourceIds": [
+          "ovam",
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Avocado, chocolade, koffiedik, ui, knoflook en rauwe aardappel.",
+          "en": "Avocado, chocolate, coffee grounds, onion, garlic and raw potato."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zoute snacks, en voer dat beschimmeld of bedorven is.",
+          "en": "Salty snacks, and food that is mouldy or spoiled."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Klimop, oleander, vingerhoedskruid en nachtschade. Daar horen ook aardappel- en tomatenplanten bij.",
+          "en": "Ivy, oleander, foxglove and nightshade. Potato and tomato plants belong to these too."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "text": {
+          "nl": "Een kip die stil is, haar veren opzet, haar staart laat hangen of ineengedoken zit, voelt zich niet goed. Bel dan een dierenarts.",
+          "en": "A chicken that is quiet, puffs up her feathers, lets her tail hang or sits hunched does not feel well. Call a vet."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Een kip die voortdurend zit te persen op het nest, kan een ei hebben dat vastzit. Bel dan altijd de dierenarts.",
+          "en": "A chicken that keeps straining on the nest may have an egg that is stuck. Always call the vet."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "care": [
+      {
+        "text": {
+          "nl": "Raap elke dag de eieren en haal resten weg die kunnen bederven.",
+          "en": "Collect the eggs every day and remove leftovers that can spoil."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Maak het hok elke week schoon en zorg voor goede verluchting.",
+          "en": "Clean the coop every week and make sure it is well ventilated."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "huisdierwijzer",
+      "title": "Huisdierwijzer kip",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/huisdierwijzers/vogels/kip"
+    },
+    {
+      "id": "licg",
+      "title": "Kip",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/vogels/kip/"
+    },
+    {
+      "id": "ovam",
+      "title": "Dierlijke bijproducten",
+      "publisher": "OVAM",
+      "url": "https://ovam.vlaanderen.be/dierlijke-bijproducten"
+    }
+  ]
 }

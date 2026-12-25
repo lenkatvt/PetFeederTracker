@@ -1,4 +1,169 @@
 {
   "code": "hamster",
-  "name": { "nl": "Hamster", "en": "Hamster" }
+  "name": {
+    "nl": "Hamster",
+    "en": "Hamster"
+  },
+  "lastReviewed": "2026-12-25",
+  "sections": {
+    "general": [
+      {
+        "text": {
+          "nl": "Houd één hamster per kooi. Samen kunnen ze zo hard vechten dat ze gewond raken of doodgaan.",
+          "en": "Keep one hamster per cage. Together they can fight so hard that they get injured or die."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "licg",
+          "pdsa"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Hamsters slapen overdag en zijn 's nachts actief.",
+          "en": "Hamsters sleep during the day and are active at night."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "feeding": [
+      {
+        "text": {
+          "nl": "Geef volledig hamstervoer in korrels, zo'n 10 tot 12 gram per dag. Kijk ook op de verpakking. Uit gemengd voer pikken hamsters vooral de vette zaden.",
+          "en": "Give complete hamster food in pellets, about 10 to 12 grams a day. Check the package too. From mixed food, hamsters mostly pick the fatty seeds."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Een klein beetje groente, fruit of kruiden mag: een theelepel of twee per dag is genoeg.",
+          "en": "A little vegetable, fruit or herbs is fine: a teaspoon or two a day is enough."
+        },
+        "sourceIds": [
+          "pdsa"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zorg altijd voor hooi en takken om op te knagen, zodat de tanden slijten.",
+          "en": "Always provide hay and branches to gnaw on, to wear down the teeth."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zorg altijd voor vers water. Kijk elke dag of de drinkfles niet verstopt is.",
+          "en": "Always provide fresh water. Check every day that the bottle is not blocked."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      }
+    ],
+    "avoid": [
+      {
+        "text": {
+          "nl": "Druiven en rabarber. Die kunnen giftig zijn.",
+          "en": "Grapes and rhubarb. They can be toxic."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "rspca"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Veel zoet fruit of andere extraatjes. Hamsters kunnen er te dik van worden of suikerziekte krijgen, vooral Russische dwerghamsters.",
+          "en": "A lot of sweet fruit or other extras. Hamsters can get overweight or diabetic from them, especially Russian dwarf hamsters."
+        },
+        "sourceIds": [
+          "pdsa",
+          "licg"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "text": {
+          "nl": "Een natte staart of diarree kan dodelijk zijn. Ga meteen naar de dierenarts.",
+          "en": "A wet tail or diarrhoea can be deadly. Go to the vet at once."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "rspca"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Hamsters laten niet snel zien dat ze ziek zijn. Zit je hamster ineengedoken of eet hij minder, bel dan meteen de dierenarts.",
+          "en": "Hamsters do not easily show that they are ill. If your hamster sits hunched or eats less, call the vet at once."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Gebruik geen hamsterwatten. Die kunnen de darmen of wangzakken verstoppen. Neem hooi of wc-papier.",
+          "en": "Do not use fluffy hamster bedding. It can block the intestines or cheek pouches. Use hay or toilet paper."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "licg"
+        ]
+      }
+    ],
+    "care": [
+      {
+        "text": {
+          "nl": "Hamsters bewaren eten in hun huisje. Haal elke dag resten weg die kunnen bederven.",
+          "en": "Hamsters store food in their house. Remove leftovers that can spoil every day."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef een dikke laag bodembedekking om in te graven: minstens 15 cm voor een dwerghamster en 25 cm voor een goudhamster, en liefst 40 cm.",
+          "en": "Give a thick layer of bedding to dig in: at least 15 cm for a dwarf hamster and 25 cm for a golden hamster, and preferably 40 cm."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "huisdierwijzer",
+      "title": "Huisdierwijzer hamster",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/huisdierwijzers/zoogdieren/hamster"
+    },
+    {
+      "id": "licg",
+      "title": "Hamster",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/konijnen-en-knaagdieren/hamster/"
+    },
+    {
+      "id": "pdsa",
+      "title": "Hamsters as pets",
+      "publisher": "PDSA",
+      "url": "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/small-pets/hamsters-as-pets"
+    },
+    {
+      "id": "rspca",
+      "title": "What to feed a pet hamster",
+      "publisher": "RSPCA",
+      "url": "https://www.rspca.org.uk/adviceandwelfare/pets/rodents/hamsters/diet"
+    }
+  ]
 }

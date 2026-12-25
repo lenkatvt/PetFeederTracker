@@ -8,6 +8,7 @@ import { TodayCards } from "@/components/feeding/TodayCards";
 import { ShareAnimalCard } from "@/components/groups/ShareAnimalCard";
 import { AnimalReminderCard } from "@/components/reminders/AnimalReminderCard";
 import { AnimalSchedule } from "@/components/schedule/AnimalSchedule";
+import { SpeciesInfoCard } from "@/components/species/SpeciesInfoCard";
 import { BackLink } from "@/components/BackLink";
 import { PhotoButtons } from "@/components/PhotoButtons";
 import { QueryGate } from "@/components/QueryGate";
@@ -48,9 +49,9 @@ function AnimalProfile({ animal }: { animal: Animal }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <AnimalPicture animal={animal} className="size-28 rounded-[28px]" />
-        <div className="min-w-0">
+        <div className="min-w-32 flex-1 break-words">
           <PageTitle>{animal.name}</PageTitle>
           <p className="text-lg">{speciesName(animal.speciesCode)}</p>
           <p className="text-muted-foreground">
@@ -75,6 +76,7 @@ function AnimalProfile({ animal }: { animal: Animal }) {
       <AnimalSchedule animal={animal} />
       <AnimalReminderCard animal={animal} />
       <Details animal={animal} />
+      <SpeciesInfoCard animalId={animal.id} />
       <FeedingHistory animal={animal} />
       {/* Only the owner may delete an animal, and share it. */}
       {animal.canDelete && <ShareAnimalCard animal={animal} />}

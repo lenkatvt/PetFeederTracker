@@ -93,6 +93,8 @@ De API past nieuwe migraties toe wanneer ze start.
 
 ## Een diersoort toevoegen
 
-1. Maak `backend/PetFeeder.Api/Content/species/<code>.json` met de naam in het Nederlands en het Engels.
+1. Maak `backend/PetFeeder.Api/Content/species/<code>.json` met de naam, de tips en hun bronnen, in het Nederlands en het Engels. Neem een bestaand bestand als voorbeeld. Schrijf alleen wat in een betrouwbare bron staat.
 2. Zet een vierkante tekening in `frontend/public/species/<code>.svg`.
 3. Herstart de API. Klopt het bestand niet, dan start ze niet en zegt ze welk bestand fout is.
+
+Pas je een tekst aan? Vergelijk ze met de bron en zet `lastReviewed` op vandaag.

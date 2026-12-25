@@ -1,4 +1,187 @@
 {
   "code": "cat",
-  "name": { "nl": "Kat", "en": "Cat" }
+  "name": {
+    "nl": "Kat",
+    "en": "Cat"
+  },
+  "lastReviewed": "2026-12-25",
+  "sections": {
+    "general": [
+      {
+        "text": {
+          "nl": "Katten verbergen pijn en ziekte heel goed. Doet je kat anders dan normaal, ga dan naar de dierenarts.",
+          "en": "Cats hide pain and illness very well. If your cat behaves differently than normal, go to the vet."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Een kat kan 15 jaar of ouder worden.",
+          "en": "A cat can live 15 years or more."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "feeding": [
+      {
+        "text": {
+          "nl": "Katten eten van nature vaak en kleine beetjes. Zorg dat er altijd wat eten staat, en let op het gewicht.",
+          "en": "Cats naturally eat small amounts, often. Make sure there is always some food, and watch their weight."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Kies volledig kattenvoer. Dat staat op de verpakking.",
+          "en": "Choose complete cat food. The package says so."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Katten drinken vaak te weinig. Zet op verschillende plaatsen in huis een brede bak water.",
+          "en": "Cats often drink too little. Put wide bowls of water in several places in the house."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Na een castratie of sterilisatie wordt een kat sneller te dik. Vraag je dierenarts hoeveel voer je kat dan nodig heeft.",
+          "en": "After neutering, a cat gains weight more easily. Ask your vet how much food your cat needs then."
+        },
+        "sourceIds": [
+          "licg-voeding"
+        ]
+      }
+    ],
+    "avoid": [
+      {
+        "text": {
+          "nl": "Ui, knoflook, bieslook en prei, ook gedroogd of verwerkt in eten.",
+          "en": "Onion, garlic, chives and leek, also dried or as an ingredient in food."
+        },
+        "sourceIds": [
+          "licg-vergiftiging"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Chocolade.",
+          "en": "Chocolate."
+        },
+        "sourceIds": [
+          "licg-vergiftiging"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Druiven en rozijnen.",
+          "en": "Grapes and raisins."
+        },
+        "sourceIds": [
+          "licg-vergiftiging"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Gewone melk. De meeste katten verteren die slecht.",
+          "en": "Ordinary milk. Most cats digest it badly."
+        },
+        "sourceIds": [
+          "licg-voeding"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "text": {
+          "nl": "Zet geen lelies in huis of tuin. De hele plant is erg giftig voor katten, ook het stuifmeel.",
+          "en": "Do not put lilies in your house or garden. The whole plant is very toxic to cats, including the pollen."
+        },
+        "sourceIds": [
+          "licg-vergiftiging"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef nooit zelf medicijnen voor mensen. Eén pil paracetamol kan al erge gevolgen hebben.",
+          "en": "Never give human medicines on your own initiative. A single paracetamol pill can already have serious consequences."
+        },
+        "sourceIds": [
+          "veilig-thuis"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Gebruik op je kat nooit een vlooienmiddel voor honden. Daar zit vaak permethrine in, en dat is dodelijk voor katten.",
+          "en": "Never use a flea treatment for dogs on your cat. It often contains permethrin, which is deadly to cats."
+        },
+        "sourceIds": [
+          "licg-gif-kat"
+        ]
+      }
+    ],
+    "care": [
+      {
+        "text": {
+          "nl": "Laat je kat op tijd castreren of steriliseren. In Vlaanderen is dat verplicht.",
+          "en": "Have your cat neutered in time. In Flanders this is required by law."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Behandel elke drie maanden tegen wormen, of laat de ontlasting onderzoeken.",
+          "en": "Treat for worms every three months, or have the droppings tested."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "huisdierwijzer",
+      "title": "Huisdierwijzer katten",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/huisdierwijzers/zoogdieren/katten"
+    },
+    {
+      "id": "licg-voeding",
+      "title": "Voeding van uw kat, algemeen",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/katten/voeding-van-uw-kat-algemeen/"
+    },
+    {
+      "id": "licg-vergiftiging",
+      "title": "Vergiftiging bij huisdieren",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/vergiftiging-bij-huisdieren/"
+    },
+    {
+      "id": "veilig-thuis",
+      "title": "Een veilige omgeving thuis",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/verzorging-van-huisdieren/een-veilige-omgeving-thuis"
+    },
+    {
+      "id": "licg-gif-kat",
+      "title": "Giftige stoffen voor de kat in en rondom huis",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/katten/giftige-stoffen-voor-de-kat-in-en-rondom-huis/"
+    }
+  ]
 }

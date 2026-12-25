@@ -24,10 +24,33 @@ export type ProfileForm = z.infer<typeof profileFormSchema>;
 export type Profile = z.infer<typeof profileSchema>;
 export type ProfileUpdate = Omit<Profile, "id" | "photoId">;
 
+const localizedTextSchema = z.object({ nl: z.string(), en: z.string() });
+
 export const speciesSchema = z.object({
   code: z.string(),
-  name: z.object({ nl: z.string(), en: z.string() }),
+  name: localizedTextSchema,
 });
+
+const adviceSchema = z.array(
+  z.object({ text: localizedTextSchema, sourceIds: z.array(z.string()) }),
+);
+
+export const speciesInfoSchema = speciesSchema.extend({
+  lastReviewed: z.string(),
+  sections: z.object({
+    general: adviceSchema,
+    feeding: adviceSchema,
+    avoid: adviceSchema,
+    attention: adviceSchema,
+    care: adviceSchema,
+  }),
+  sources: z.array(
+    z.object({ id: z.string(), title: z.string(), publisher: z.string(), url: z.url() }),
+  ),
+});
+
+/** In the order of the page. */
+export const adviceSections = speciesInfoSchema.shape.sections.keyof().options;
 
 export const sexSchema = z.enum(["Unknown", "Female", "Male"]);
 
@@ -91,6 +114,8 @@ export const animalFormSchema = z
   });
 
 export type Species = z.infer<typeof speciesSchema>;
+export type SpeciesInfo = z.infer<typeof speciesInfoSchema>;
+export type AdviceSectionName = keyof SpeciesInfo["sections"];
 export type Animal = z.infer<typeof animalSchema>;
 export type AnimalFormInput = z.input<typeof animalFormSchema>;
 export type AnimalUpdate = z.output<typeof animalFormSchema>;

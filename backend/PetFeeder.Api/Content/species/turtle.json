@@ -1,4 +1,152 @@
 {
   "code": "turtle",
-  "name": { "nl": "Waterschildpad", "en": "Water turtle" }
+  "name": {
+    "nl": "Waterschildpad",
+    "en": "Water turtle"
+  },
+  "lastReviewed": "2026-12-25",
+  "sections": {
+    "general": [
+      {
+        "text": {
+          "nl": "De meeste waterschildpadden eten dieren én planten. Wat je schildpad precies nodig heeft, hangt af van de soort.",
+          "en": "Most turtles eat both animals and plants. What your turtle needs exactly depends on the species."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "msd"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Waterschildpadden leven vooral in het water, maar willen ook op het droge kunnen zonnen.",
+          "en": "Turtles live mainly in the water, but also want to bask on dry land."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "feeding": [
+      {
+        "text": {
+          "nl": "Wissel af: waterschildpaddenvoer, waterinsecten, wormen, gekookte magere vis en planten zoals witloof, andijvie en paardenbloem.",
+          "en": "Vary the food: turtle food, water insects, worms, cooked lean fish and plants such as chicory, endive and dandelion."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Hoe vaak? Tot 6 maanden elke dag, tot 2 jaar om de twee dagen, en daarna twee keer per week.",
+          "en": "How often? Every day up to 6 months, every two days up to 2 years, and twice a week after that."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Jonge dieren eten vooral dierlijk voer. Vanaf 2 jaar is ongeveer de helft plantaardig.",
+          "en": "Young animals mainly eat animal food. From 2 years on, about half is plants."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Voer in het water, en niet meer dan je schildpad in 5 minuten opeet.",
+          "en": "Feed in the water, and no more than your turtle eats in 5 minutes."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef sepia voor extra kalk, en één keer per week vitaminen en mineralen over het voer.",
+          "en": "Give cuttlebone for extra calcium, and add vitamins and minerals to the food once a week."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "avoid": [
+      {
+        "text": {
+          "nl": "Slakken en wormen die je zelf buiten zoekt. Er kunnen bestrijdingsmiddelen in zitten; koop ze in een speciaalzaak.",
+          "en": "Snails and worms that you collect outside. They can contain pesticides; buy them in a specialist shop."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Altijd hetzelfde voer. Daardoor kan je schildpad tekorten krijgen, met gezwollen ogen of een zacht schild.",
+          "en": "Always the same food. Your turtle can get shortages from it, with swollen eyes or a soft shell."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "text": {
+          "nl": "Boven het droge deel horen een warmtelamp en een uv-lamp. Die zijn nodig voor de gezondheid en het schild.",
+          "en": "The dry part needs a heat lamp and a UV lamp above it. They are necessary for the health and the shell."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Eet of poept je schildpad niet? Ga dan naar de dierenarts. Een verstopping kan dodelijk zijn.",
+          "en": "Is your turtle not eating or passing droppings? Go to the vet. A blockage can be deadly."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "care": [
+      {
+        "text": {
+          "nl": "Voor de meeste soorten is water van 20 tot 24 graden ideaal. Vraag na wat jouw soort nodig heeft.",
+          "en": "For most species, water of 20 to 24 degrees is ideal. Find out what your species needs."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Gebruik een sterke filter, en ververs elke week een kwart van het water met water van dezelfde temperatuur.",
+          "en": "Use a strong filter, and replace a quarter of the water every week with water of the same temperature."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "huisdierwijzer",
+      "title": "Huisdierwijzer waterschildpad",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/huisdierwijzers/reptielen/waterschildpad"
+    },
+    {
+      "id": "msd",
+      "title": "Nutrition in Turtles",
+      "publisher": "MSD Veterinary Manual",
+      "url": "https://www.msdvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-turtles"
+    }
+  ]
 }

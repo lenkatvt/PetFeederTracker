@@ -156,25 +156,32 @@ Bij het verwijderen van een account verdwijnen alle eigen dieren, ook de gedeeld
 ```json
 {
   "code": "tortoise",
-  "icon": "tortoise",
-  "lastReviewed": "2027-01-10",
-  "name": { "nl": "Schildpad", "en": "Tortoise" },
+  "name": { "nl": "Landschildpad", "en": "Tortoise" },
+  "lastReviewed": "2026-12-25",
   "sections": {
-    "feeding": [
-      { "text": { "nl": "...", "en": "..." }, "sourceIds": ["bron-1"] }
-    ],
-    "avoid": [], "attention": [], "care": [], "general": []
+    "general": [], "feeding": [], "attention": [], "care": [],
+    "avoid": [
+      { "text": { "nl": "...", "en": "..." }, "sourceIds": ["huisdierwijzer"] }
+    ]
   },
-  "sources": [{ "id": "bron-1", "title": "...", "url": "https://...", "publisher": "..." }]
+  "sources": [{ "id": "huisdierwijzer", "title": "...", "publisher": "...", "url": "https://..." }]
 }
 ```
 
-- De API leest en controleert alle bestanden bij het opstarten. Een ontbrekende vertaling of bron stopt het opstarten met een duidelijke fout.
-- Een nieuwe diersoort is een nieuw bestand en een icoon. Geen databasewijziging.
-- Elke uitspraak verwijst naar een bron. De teksten schrijf ik pas na bronnenonderzoek, en jij leest ze na.
-- De frontend vraagt alleen informatie op voor soorten die de gebruiker heeft.
+- De API leest en controleert alle bestanden bij het opstarten. Een ontbrekende vertaling, sectie of bron stopt het opstarten met een duidelijke fout.
+- Een nieuwe diersoort is een nieuw bestand en een tekening. Geen databasewijziging.
+- Elke uitspraak verwijst naar een bron. `lastReviewed` is de dag waarop de teksten het laatst met de bronnen vergeleken zijn.
+- De frontend vraagt alleen informatie op voor de soort van een dier dat de gebruiker mag zien.
+- Boven de tips staat dat ze geen advies van een dierenarts vervangen. Bij "Niet geven" staat het nummer van het Antigifcentrum.
 
-"Schildpad" is te ruim: land- en waterschildpadden eten heel anders. Voorstel: twee soorten.
+### Keuzes waar bronnen elkaar tegenspreken
+
+| Soort | Keuze | Waarom |
+|---|---|---|
+| Kip | Geen etensresten | De Huisdierwijzer raadt ze aan, maar volgens OVAM en LICG zijn ze verboden, ook voor particulieren. |
+| Degoe | Geen fruit, en geen getal voor de korrels | Degoes krijgen snel suikerziekte. Over de hoeveelheid korrels verschillen de bronnen. |
+| Fret | Alleen frettenvoer | Kittenvoer is volgens RSPCA Australia alleen een noodoplossing. |
+| Hamster | Eén per kooi | Alleen voor sommige dwerghamsters noemt één bron samenleven mogelijk. |
 
 ## 8. Offline
 

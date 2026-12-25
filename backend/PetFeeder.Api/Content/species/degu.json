@@ -1,4 +1,178 @@
 {
   "code": "degu",
-  "name": { "nl": "Degoe", "en": "Degu" }
+  "name": {
+    "nl": "Degoe",
+    "en": "Degu"
+  },
+  "lastReviewed": "2026-12-25",
+  "sections": {
+    "general": [
+      {
+        "text": {
+          "nl": "Degoes zijn heel sociaal. Houd er minstens twee, liever drie of meer.",
+          "en": "Degus are very social. Keep at least two, and preferably three or more."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Met goede zorg wordt een degoe gemiddeld vijf tot acht jaar oud.",
+          "en": "With good care, a degu lives five to eight years on average."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "feeding": [
+      {
+        "text": {
+          "nl": "Hooi is het belangrijkste: ongeveer 80% van het voer. Zorg dat er altijd vers hooi is.",
+          "en": "Hay is the most important: about 80% of the food. Make sure there is always fresh hay."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "rspca"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef daarnaast elke dag wat bladgroenten, zoals witloof, andijvie of sla.",
+          "en": "Also give some leafy vegetables every day, such as chicory, endive or lettuce."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef maar een kleine portie degoekorrels. Kijk op de verpakking of vraag je dierenarts hoeveel.",
+          "en": "Give only a small portion of degu pellets. Check the package or ask your vet how much."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "rspca"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef onbespoten takken van wilg of fruitbomen om op te knagen, zonder vruchten of pitten. Zo slijten de tanden, die altijd blijven groeien.",
+          "en": "Give unsprayed branches of willow or fruit trees to gnaw on, without fruit or pips. This wears down the teeth, which never stop growing."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zorg altijd voor vers water, liefst in een glazen fles. Plastic knagen ze kapot.",
+          "en": "Always provide fresh water, preferably in a glass bottle. They gnaw plastic to pieces."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      }
+    ],
+    "avoid": [
+      {
+        "text": {
+          "nl": "Fruit en alles met suiker. Degoes verdragen geen suiker en krijgen makkelijk suikerziekte.",
+          "en": "Fruit and anything with sugar. Degus cannot handle sugar and easily get diabetes."
+        },
+        "sourceIds": [
+          "huisdierwijzer",
+          "rspca"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zoete en zetmeelrijke groenten, zoals wortel, erwten, pompoen, mais en tomaat.",
+          "en": "Sweet and starchy vegetables, such as carrot, peas, pumpkin, maize and tomato."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Muesli, granen, noten, brood, en voer voor hamsters of cavia's.",
+          "en": "Muesli, grains, nuts, bread, and food for hamsters or guinea pigs."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Knaagstenen en likstenen. Die kunnen blaasstenen veroorzaken.",
+          "en": "Gnawing stones and lick stones. They can cause bladder stones."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "text": {
+          "nl": "Drinkt of plast je degoe meer, of worden de ogen wit? Dat kan suikerziekte zijn. Ga naar de dierenarts.",
+          "en": "Does your degu drink or urinate more, or do the eyes turn white? This can be diabetes. Go to the vet."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Eet je degoe niet meer, of poept hij niet of anders? Bel dan meteen de dierenarts.",
+          "en": "Has your degu stopped eating, or are the droppings missing or different? Call the vet at once."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      }
+    ],
+    "care": [
+      {
+        "text": {
+          "nl": "Zet een bak met fijn chinchillazand klaar. Daarmee houden degoes hun vacht schoon.",
+          "en": "Provide a tray of fine chinchilla sand. Degus use it to keep their fur clean."
+        },
+        "sourceIds": [
+          "licg"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Weeg je degoe geregeld. Vanaf 300 gram is hij te dik.",
+          "en": "Weigh your degu regularly. From 300 grams, a degu is too fat."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "huisdierwijzer",
+      "title": "Huisdierwijzer degoe",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/huisdierwijzers/zoogdieren/degoe"
+    },
+    {
+      "id": "rspca",
+      "title": "What to feed a pet degu",
+      "publisher": "RSPCA",
+      "url": "https://www.rspca.org.uk/adviceandwelfare/pets/rodents/degus/diet"
+    },
+    {
+      "id": "licg",
+      "title": "Degoe",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/konijnen-en-knaagdieren/degoe/"
+    }
+  ]
 }

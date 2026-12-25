@@ -2,15 +2,22 @@ import { z } from "zod";
 import { api } from "@/lib/api";
 import {
   animalSchema,
+  speciesInfoSchema,
   speciesSchema,
   type Animal,
   type AnimalUpdate,
   type Species,
+  type SpeciesInfo,
 } from "@/model/schemas";
 
 export async function getSpecies(): Promise<Species[]> {
   const { data } = await api.get("/species");
   return z.array(speciesSchema).parse(data);
+}
+
+export async function getSpeciesInfo(code: string): Promise<SpeciesInfo> {
+  const { data } = await api.get(`/species/${code}`);
+  return speciesInfoSchema.parse(data);
 }
 
 export async function getAnimals(): Promise<Animal[]> {

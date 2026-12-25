@@ -1,4 +1,197 @@
 {
   "code": "dog",
-  "name": { "nl": "Hond", "en": "Dog" }
+  "name": {
+    "nl": "Hond",
+    "en": "Dog"
+  },
+  "lastReviewed": "2026-12-25",
+  "sections": {
+    "general": [
+      {
+        "text": {
+          "nl": "Honden zijn sociale dieren. Als ze lang alleen zijn, kunnen ze stress krijgen of zich vervelen.",
+          "en": "Dogs are social animals. If they are alone for a long time, they can get stressed or bored."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Een grote hond wordt 8 tot 13 jaar oud. Kleine honden worden soms 18 jaar of ouder.",
+          "en": "A large dog lives 8 to 13 years. Small dogs sometimes reach 18 years or more."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "feeding": [
+      {
+        "text": {
+          "nl": "Geef gemiddeld twee keer per dag hondenvoer waar alle voedingsstoffen in zitten. Vraag je dierenarts welk voer past.",
+          "en": "On average, feed twice a day, with dog food that contains all nutrients. Ask your vet which food suits your dog."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "De hoeveelheid op de verpakking is een gemiddelde. Pas ze aan jouw hond aan: je voelt de ribben makkelijk, maar ziet ze net niet.",
+          "en": "The amount on the package is an average. Adjust it to your dog: you can feel the ribs easily, but only just not see them."
+        },
+        "sourceIds": [
+          "licg-voeding",
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Zorg voor vers water.",
+          "en": "Provide fresh water."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "avoid": [
+      {
+        "text": {
+          "nl": "Chocolade en cacaodoppen.",
+          "en": "Chocolate and cocoa shells."
+        },
+        "sourceIds": [
+          "veilig-thuis",
+          "licg-vergiftiging"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Druiven en rozijnen, ook in brood of koek. Ze kunnen de nieren doen uitvallen.",
+          "en": "Grapes and raisins, also in bread or cake. They can make the kidneys fail."
+        },
+        "sourceIds": [
+          "veilig-thuis",
+          "licg-vergiftiging"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Ui, knoflook, bieslook en prei. Ze zijn rauw, gekookt én gedroogd gevaarlijk.",
+          "en": "Onion, garlic, chives and leek. They are dangerous raw, cooked and dried."
+        },
+        "sourceIds": [
+          "veilig-thuis",
+          "licg-vergiftiging",
+          "licg-voeding"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Xylitol, een zoetstof in onder andere kauwgom, snoep en tandpasta.",
+          "en": "Xylitol, a sweetener in chewing gum, sweets and toothpaste, among other things."
+        },
+        "sourceIds": [
+          "veilig-thuis",
+          "licg-vergiftiging"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Macadamianoten en ongebakken brooddeeg.",
+          "en": "Macadamia nuts and unbaked bread dough."
+        },
+        "sourceIds": [
+          "licg-vergiftiging",
+          "veilig-thuis"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Tafelresten. Je hond kan er ziek of te dik van worden.",
+          "en": "Table scraps. They can make your dog ill or overweight."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "text": {
+          "nl": "Laat je hond met rust tijdens en vlak na het eten of drinken. Grote honden met een diepe borstkas mogen zich dan niet inspannen: hun maag kan kantelen.",
+          "en": "Leave your dog in peace during and right after eating or drinking. Large dogs with a deep chest must not exercise then: their stomach can twist."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Bel de dierenarts bij onder andere braken, diarree, vermageren, benauwdheid of ander gedrag dan normaal.",
+          "en": "Call the vet for vomiting, diarrhoea, weight loss, shortness of breath or unusual behaviour, among other things."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Geef nooit zelf medicijnen voor mensen. Paracetamol en ibuprofen zijn giftig voor honden.",
+          "en": "Never give human medicines on your own initiative. Paracetamol and ibuprofen are toxic to dogs."
+        },
+        "sourceIds": [
+          "licg-vergiftiging"
+        ]
+      }
+    ],
+    "care": [
+      {
+        "text": {
+          "nl": "Laat je hond minstens vier keer per dag uit, of in een tuin waar hij zijn behoefte mag doen.",
+          "en": "Walk your dog at least four times a day, or let them out in a garden where they may relieve themselves."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      },
+      {
+        "text": {
+          "nl": "Behandel elke drie maanden tegen wormen, of laat de ontlasting onderzoeken. Vraag je dierenarts wat nodig is tegen vlooien en teken.",
+          "en": "Treat for worms every three months, or have the droppings tested. Ask your vet what is needed against fleas and ticks."
+        },
+        "sourceIds": [
+          "huisdierwijzer"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "huisdierwijzer",
+      "title": "Huisdierwijzer hond",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/huisdierwijzers/zoogdieren/hond"
+    },
+    {
+      "id": "licg-voeding",
+      "title": "Voeding van uw hond, algemeen",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/honden/voeding-van-uw-hond-algemeen/"
+    },
+    {
+      "id": "veilig-thuis",
+      "title": "Een veilige omgeving thuis",
+      "publisher": "Vlaamse overheid",
+      "url": "https://www.vlaanderen.be/huisdierinfo/verzorging-van-huisdieren/een-veilige-omgeving-thuis"
+    },
+    {
+      "id": "licg-vergiftiging",
+      "title": "Vergiftiging bij huisdieren",
+      "publisher": "LICG",
+      "url": "https://www.licg.nl/vergiftiging-bij-huisdieren/"
+    }
+  ]
 }

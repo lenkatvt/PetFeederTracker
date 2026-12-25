@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import type { Animal, Group, Profile, Species } from "@/model/schemas";
+import type { Animal, Group, Profile, Species, SpeciesInfo } from "@/model/schemas";
 
 export const bob: Profile = {
   id: "0199-bob",
@@ -98,9 +98,31 @@ const species: Species[] = [
   { code: "dog", name: { nl: "Hond", en: "Dog" } },
 ];
 
+export const dogInfo: SpeciesInfo = {
+  ...species[1],
+  lastReviewed: "2026-12-25",
+  sections: {
+    general: [],
+    feeding: [
+      { text: { nl: "Zorg voor vers water.", en: "Provide fresh water." }, sourceIds: ["guide"] },
+    ],
+    avoid: [
+      { text: { nl: "Chocolade.", en: "Chocolate." }, sourceIds: ["guide", "poison"] },
+      { text: { nl: "Ui.", en: "Onion." }, sourceIds: ["poison"] },
+    ],
+    attention: [],
+    care: [],
+  },
+  sources: [
+    { id: "guide", title: "Hondengids", publisher: "Overheid", url: "https://example.com/dog" },
+    { id: "poison", title: "Vergiftiging", publisher: "LICG", url: "https://example.com/poison" },
+  ],
+};
+
 export const server = setupServer(
   http.get("/api/me", () => HttpResponse.json(bob)),
   http.get("/api/species", () => HttpResponse.json(species)),
+  http.get("/api/species/dog", () => HttpResponse.json(dogInfo)),
   http.get("/api/groups", () => HttpResponse.json([])),
   http.get("/api/animals", () => HttpResponse.json([max])),
   http.get("/api/animals/max", () => HttpResponse.json(max)),

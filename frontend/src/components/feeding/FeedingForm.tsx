@@ -152,7 +152,7 @@ export function FeedingForm({ animal, day, date, isToday }: FeedingFormProps) {
         error={errors.amount && invalid.amount}
       >
         {(attributes) => (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="secondary"
@@ -165,7 +165,7 @@ export function FeedingForm({ animal, day, date, isToday }: FeedingFormProps) {
             <Input
               {...attributes}
               inputMode="decimal"
-              className="min-w-0 text-center font-heading text-xl font-semibold"
+              className="w-12 flex-1 px-2 text-center font-heading text-xl font-semibold"
               {...register("amount")}
             />
             {moment ? (

@@ -30,10 +30,10 @@ export function AnimalsPage() {
             <NoAnimals />
           ) : (
             <>
-              <div className="mb-4 flex gap-3">
+              <div className="mb-4 flex flex-wrap gap-3">
                 <Link
                   to="/animals/new"
-                  className={buttonVariants({ className: "flex-1 sm:flex-none" })}
+                  className={buttonVariants({ className: "grow basis-40 sm:grow-0 sm:basis-auto" })}
                 >
                   <Plus aria-hidden />
                   {t.animals.add}

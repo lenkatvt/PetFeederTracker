@@ -107,9 +107,9 @@ function TodayCard({ animal, day, showName, disabled, onGive }: TodayCardProps) 
   return (
     <Card>
       <CardContent className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {showName && <AnimalPicture animal={animal} className="size-15" />}
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+          <div className="flex min-w-24 flex-1 flex-col items-start gap-1.5">
             {showName && (
               <Link
                 to={`/animals/${animal.id}`}

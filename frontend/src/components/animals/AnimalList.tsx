@@ -21,10 +21,8 @@ export function AnimalList({ animals, asGrid }: { animals: Animal[]; asGrid: boo
             )}
           >
             <AnimalPicture animal={animal} className={asGrid ? "w-full" : "size-16"} />
-            <span className="min-w-0">
-              <span className="block font-heading text-xl font-semibold break-words">
-                {animal.name}
-              </span>
+            <span className="min-w-0 break-words">
+              <span className="block font-heading text-xl font-semibold">{animal.name}</span>
               <span className="text-muted-foreground">
                 {speciesName(animal.speciesCode)}
                 {animal.groupId && `, ${t.animals.shared.toLowerCase()}`}

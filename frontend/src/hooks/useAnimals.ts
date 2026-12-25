@@ -14,6 +14,13 @@ export function useSpecies() {
   });
 }
 
+export function useSpeciesInfo(code: string) {
+  return useQuery({
+    queryKey: ["species", code],
+    queryFn: () => animalService.getSpeciesInfo(code),
+  });
+}
+
 /** Gives the name of a species in the language of the user, or nothing while it is loading. */
 export function useSpeciesName() {
   const { locale } = useTranslations();
