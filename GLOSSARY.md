@@ -13,5 +13,8 @@ De code is Engels, de app is Nederlands of Engels.
 | WeightMeasurement | Gewicht | Eén gewicht per dier per dag. |
 | FeedingSchedule | Voedingsschema | Eén versie van het schema. Een wijziging start een nieuwe versie. |
 | FeedingMoment | Voedingsmoment | Een gepland moment: dagen, tijd en portie. |
+| FeedingDay | Vandaag | Wat een dier op één dag moet krijgen en al kreeg, met de status per moment. |
+| FeedingStatus | Status | Planned (Nog te voederen), Soon (Binnenkort), Overdue (Te laat), Partial (Gedeeltelijk) of Completed (Voltooid). |
+| DoubleFeeding | Waarschuwing | Het dier kreeg deze maaltijd waarschijnlijk al. |
 | Portion | Portie | Voer, hoeveelheid en eenheid samen. |
 | FeedingRecord | Registratie | Voer dat een dier echt kreeg: een Meal (maaltijd) of Snack (tussendoortje). |

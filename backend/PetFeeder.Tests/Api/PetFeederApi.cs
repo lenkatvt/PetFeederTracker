@@ -11,6 +11,14 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace PetFeeder.Tests.Api;
 
+/// <summary>The real time, until a test sets it.</summary>
+public class TestClock : TimeProvider
+{
+    public DateTimeOffset? Now { get; set; }
+
+    public override DateTimeOffset GetUtcNow() => Now ?? base.GetUtcNow();
+}
+
 /// <summary>The real API with its own SQLite file, and tokens signed with a key of the test.</summary>
 public class PetFeederApi : WebApplicationFactory<Program>
 {
@@ -22,6 +30,8 @@ public class PetFeederApi : WebApplicationFactory<Program>
 
     public string PhotoDirectory { get; } = Directory.CreateTempSubdirectory("petfeeder-photos-").FullName;
 
+    public TestClock Clock { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Test");
@@ -29,7 +39,8 @@ public class PetFeederApi : WebApplicationFactory<Program>
         builder.UseSetting("Photos:Directory", PhotoDirectory);
         builder.UseSetting("Auth:Issuer", Issuer);
         builder.UseSetting("Auth:Audience", Audience);
-        builder.ConfigureTestServices(services => services.PostConfigure<JwtBearerOptions>(
+        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock)
+            .PostConfigure<JwtBearerOptions>(
             JwtBearerDefaults.AuthenticationScheme, options =>
             {
                 // Fixed keys instead of a call to the login provider. The other checks stay as configured.

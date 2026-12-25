@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { todayAsInput } from "@/lib/format";
-import { DAYS, FOOD_UNITS } from "@/model/feeding";
+import { DAYS, FEEDING_KINDS, FEEDING_STATUSES, FOOD_UNITS } from "@/model/feeding";
 
 export const languageSchema = z.enum(["Dutch", "English"]);
 export const themeSchema = z.enum(["System", "Light", "Dark"]);
@@ -89,11 +89,22 @@ export type Animal = z.infer<typeof animalSchema>;
 export type AnimalFormInput = z.input<typeof animalFormSchema>;
 export type AnimalUpdate = z.output<typeof animalFormSchema>;
 
+/** The API adds seconds, which nobody needs to see. */
+const timeOfDaySchema = z.string().transform((time) => time.slice(0, 5));
+
+const timeInputSchema = z.string().regex(/^\d\d:\d\d$/);
+const foodInputSchema = z.string().trim().min(1).max(100);
+const amountInputSchema = z
+  .string()
+  .trim()
+  .regex(/^\d+([.,]\d+)?$/)
+  .transform((amount) => Number(amount.replace(",", ".")))
+  .refine((amount) => amount > 0 && amount <= 100_000);
+
 const feedingMomentSchema = z.object({
   id: z.string(),
   days: z.array(z.enum(DAYS)),
-  // The API adds seconds, which nobody needs to see.
-  time: z.string().transform((time) => time.slice(0, 5)),
+  time: timeOfDaySchema,
   foodType: z.string(),
   amount: z.number(),
   unit: z.enum(FOOD_UNITS),
@@ -113,17 +124,9 @@ export const scheduleFormSchema = z.object({
     .array(
       z.object({
         days: z.array(z.enum(DAYS)).min(1),
-        time: z
-          .string()
-          .regex(/^\d\d:\d\d$/)
-          .transform((time) => `${time}:00`),
-        foodType: z.string().trim().min(1).max(100),
-        amount: z
-          .string()
-          .trim()
-          .regex(/^\d+([.,]\d+)?$/)
-          .transform((amount) => Number(amount.replace(",", ".")))
-          .refine((amount) => amount > 0 && amount <= 100_000),
+        time: timeInputSchema.transform((time) => `${time}:00`),
+        foodType: foodInputSchema,
+        amount: amountInputSchema,
         unit: z.enum(FOOD_UNITS),
         notes: optionalText(500),
       }),
@@ -135,3 +138,74 @@ export type FeedingMoment = z.infer<typeof feedingMomentSchema>;
 export type Schedule = z.infer<typeof scheduleSchema>;
 export type ScheduleFormInput = z.input<typeof scheduleFormSchema>;
 export type ScheduleUpdate = z.output<typeof scheduleFormSchema>;
+
+const dayMomentSchema = z.object({
+  momentId: z.string(),
+  time: timeOfDaySchema,
+  foodType: z.string(),
+  amount: z.number(),
+  unit: z.enum(FOOD_UNITS),
+  notes: z.string().nullable(),
+  given: z.number(),
+  status: z.enum(FEEDING_STATUSES),
+});
+
+/** What an animal should get and already got on one day. */
+export const feedingDaySchema = z.object({
+  animalId: z.string(),
+  date: z.string(),
+  status: z.enum(FEEDING_STATUSES).nullable(),
+  moments: z.array(dayMomentSchema),
+});
+
+export const feedingSchema = z.object({
+  id: z.string(),
+  kind: z.enum(FEEDING_KINDS),
+  foodType: z.string(),
+  amount: z.number(),
+  unit: z.enum(FOOD_UNITS),
+  fedAt: z.string(),
+  notes: z.string().nullable(),
+  byName: z.string().nullable(),
+  byMe: z.boolean(),
+  canUndo: z.boolean(),
+});
+
+export const feedingPageSchema = z.object({
+  feedings: z.array(feedingSchema),
+  hasMore: z.boolean(),
+});
+
+/** What the API says when the animal probably ate already. */
+export const doubleFeedingSchema = z.object({
+  previous: feedingSchema,
+  momentCompleted: z.boolean(),
+});
+
+export const feedingFormSchema = z.object({
+  kind: z.enum(FEEDING_KINDS),
+  /** Empty when it is outside the schedule. */
+  momentId: z.string(),
+  time: timeInputSchema,
+  foodType: foodInputSchema,
+  amount: amountInputSchema,
+  unit: z.enum(FOOD_UNITS),
+  notes: optionalText(500),
+});
+
+export type DayMoment = z.infer<typeof dayMomentSchema>;
+export type FeedingDay = z.infer<typeof feedingDaySchema>;
+export type Feeding = z.infer<typeof feedingSchema>;
+export type FeedingPageResult = z.infer<typeof feedingPageSchema>;
+export type FeedingFormInput = z.input<typeof feedingFormSchema>;
+export type FeedingFormOutput = z.output<typeof feedingFormSchema>;
+
+export interface FeedingRequest extends Omit<FeedingFormOutput, "time" | "momentId"> {
+  /** Made here, so sending the same feeding twice stores it once. */
+  id: string;
+  animalId: string;
+  momentId: string | null;
+  plannedDate: string | null;
+  fedAt: string;
+  confirmed?: boolean;
+}

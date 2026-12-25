@@ -7,5 +7,8 @@ public interface IUserProfileRepository
     /// <summary>Stores the profile, or returns the one another request stored first for the same identity.</summary>
     Task<UserProfile> AddOrGetExistingAsync(UserProfile profile, CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<Guid, string>> ListNamesAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

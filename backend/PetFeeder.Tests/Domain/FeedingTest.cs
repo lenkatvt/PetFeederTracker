@@ -167,6 +167,17 @@ public class FeedingTest
     }
 
     [Fact]
+    public void RecordShouldNotBeOlderThanAYear()
+    {
+        var limit = Now.AddYears(-1);
+
+        Assert.Equal(limit, FeedingRecord.Snack(Guid.NewGuid(), _animal, _user, Kibble, limit, Now).FedAt);
+        var error = Assert.Throws<DomainRuleException>(
+            () => FeedingRecord.Snack(Guid.NewGuid(), _animal, _user, Kibble, limit.AddSeconds(-1), Now));
+        Assert.Equal("The feeding time is more than a year ago.", error.Message);
+    }
+
+    [Fact]
     public void UndoShouldKeepTheFirstMoment()
     {
         var record = FeedingRecord.Snack(Guid.NewGuid(), _animal, _user, Kibble, Now, Now);

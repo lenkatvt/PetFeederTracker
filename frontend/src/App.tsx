@@ -9,6 +9,7 @@ import { AnimalsPage } from "@/pages/AnimalsPage";
 import { FeedingPage } from "@/pages/FeedingPage";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { RegisterFeedingPage } from "@/pages/RegisterFeedingPage";
 import { SchedulePage } from "@/pages/SchedulePage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { UnavailablePage } from "@/pages/UnavailablePage";
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="animals/:id/edit" element={<AnimalFormPage />} />
         <Route path="animals/:id/schedule" element={<SchedulePage />} />
         <Route path="feeding" element={<FeedingPage />} />
+        <Route path="feeding/new" element={<RegisterFeedingPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

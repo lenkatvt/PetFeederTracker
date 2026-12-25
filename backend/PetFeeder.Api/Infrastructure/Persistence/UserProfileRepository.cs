@@ -26,5 +26,10 @@ public class UserProfileRepository(PetFeederDbContext db) : IUserProfileReposito
         }
     }
 
+    public async Task<IReadOnlyDictionary<Guid, string>> ListNamesAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.UserProfiles.Where(u => userIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
 }

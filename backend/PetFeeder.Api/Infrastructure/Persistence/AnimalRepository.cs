@@ -17,6 +17,18 @@ public class AnimalRepository(PetFeederDbContext db) : IAnimalRepository
     public Task<VisibleAnimal?> FindVisibleAsync(Guid animalId, Guid userId, CancellationToken cancellationToken) =>
         VisibleTo(userId, animalId).SingleOrDefaultAsync(cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, string>> ListTimeZonesAsync(
+        IReadOnlyCollection<Guid> animalIds, CancellationToken cancellationToken) =>
+        await db.Animals
+            .Where(a => animalIds.Contains(a.Id))
+            .Select(a => new
+            {
+                a.Id,
+                TimeZone = db.Groups.Where(g => g.Id == a.GroupId).Select(g => g.TimeZone).FirstOrDefault()
+                    ?? db.UserProfiles.Where(u => u.Id == a.OwnerId).Select(u => u.TimeZone).First()
+            })
+            .ToDictionaryAsync(a => a.Id, a => a.TimeZone, cancellationToken);
+
     public void Add(Animal animal) => db.Animals.Add(animal);
 
     public void Remove(Animal animal) => db.Animals.Remove(animal);

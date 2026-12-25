@@ -3,12 +3,15 @@ import { Link, useParams } from "react-router";
 import { AnimalPicture } from "@/components/animals/AnimalPicture";
 import { DeleteAnimalButton } from "@/components/animals/DeleteAnimalButton";
 import { PhotoButtons } from "@/components/animals/PhotoButtons";
+import { FeedingHistory } from "@/components/feeding/FeedingHistory";
+import { TodayCards } from "@/components/feeding/TodayCards";
 import { AnimalSchedule } from "@/components/schedule/AnimalSchedule";
 import { BackLink } from "@/components/BackLink";
 import { QueryGate } from "@/components/QueryGate";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAnimal, useSpeciesName } from "@/hooks/useAnimals";
+import { useFeedingDays } from "@/hooks/useFeedings";
 import { useTranslations } from "@/hooks/useTranslations";
 import { formatAge, formatDate, formatWeight } from "@/lib/format";
 import { hasStatus } from "@/lib/queryClient";
@@ -58,10 +61,26 @@ function AnimalProfile({ animal }: { animal: Animal }) {
           <PhotoButtons animal={animal} />
         </div>
       )}
+      <AnimalToday animal={animal} />
       <AnimalSchedule animal={animal} />
       <Details animal={animal} />
+      <FeedingHistory animal={animal} />
       {animal.canDelete && <DeleteAnimalButton animal={animal} />}
     </div>
+  );
+}
+
+function AnimalToday({ animal }: { animal: Animal }) {
+  const t = useTranslations();
+  const days = useFeedingDays();
+
+  return (
+    <section>
+      <h2 className="mb-3 text-xl">{t.schedule.today}</h2>
+      <QueryGate query={days} errorText={t.feeding.loadFailed}>
+        {(loaded) => <TodayCards animals={[animal]} days={loaded} showNames={false} />}
+      </QueryGate>
+    </section>
   );
 }
 

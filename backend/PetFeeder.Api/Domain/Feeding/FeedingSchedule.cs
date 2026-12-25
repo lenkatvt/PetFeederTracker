@@ -45,6 +45,8 @@ public class FeedingSchedule
         return schedule;
     }
 
+    public bool AppliesAt(DateTime at) => ValidFrom <= at && (ValidUntil is null || at < ValidUntil);
+
     public void End(DateTime at)
     {
         if (ValidUntil is not null) throw new DomainRuleException("This schedule has already ended.");

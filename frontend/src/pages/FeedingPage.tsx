@@ -3,9 +3,11 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { AnimalPicture } from "@/components/animals/AnimalPicture";
 import { NoAnimals } from "@/components/animals/NoAnimals";
+import { StatusBadge } from "@/components/feeding/StatusBadge";
 import { QueryGate } from "@/components/QueryGate";
 import { useAnimals } from "@/hooks/useAnimals";
 import { useDescribeMoment } from "@/hooks/useDescribeMoment";
+import { useFeedingDays } from "@/hooks/useFeedings";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useTranslations } from "@/hooks/useTranslations";
 import { dayOf, formatDay } from "@/lib/format";
@@ -49,6 +51,7 @@ interface SchedulesProps {
 function WeekSchedule({ animals, schedules }: SchedulesProps) {
   const t = useTranslations();
   const describe = useDescribeMoment();
+  const { data: feedingDays = [] } = useFeedingDays();
   const [today] = useState(() => dayOf(new Date()));
   const [day, setDay] = useState<Day>(today);
   const [animalId, setAnimalId] = useState("");
@@ -62,6 +65,8 @@ function WeekSchedule({ animals, schedules }: SchedulesProps) {
     )
     .toSorted((a, b) => a.moment.time.localeCompare(b.moment.time));
 
+  const statusToday = (momentId: string) =>
+    feedingDays.flatMap((d) => d.moments).find((m) => m.momentId === momentId)?.status;
   const dayName = formatDay(day, t.locale, "long");
 
   return (
@@ -110,10 +115,11 @@ function WeekSchedule({ animals, schedules }: SchedulesProps) {
                 {moment.time}
               </span>
               <AnimalPicture animal={animal} className="size-11" />
-              <span className="min-w-0 break-words">
+              <span className="min-w-0 flex-1 break-words">
                 <span className="block font-bold">{animal.name}</span>
                 <span className="block text-muted-foreground">{describe.portion(moment)}</span>
                 {moment.notes && <span className="block">{moment.notes}</span>}
+                {day === today && <StatusBadge status={statusToday(moment.id)} />}
               </span>
             </li>
           ))}

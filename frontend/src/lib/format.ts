@@ -78,3 +78,23 @@ export function formatAmount(amount: number, unitName: FoodUnit, locale: Locale)
     unit: unitName === "Gram" ? "gram" : "milliliter",
   }).format(amount);
 }
+
+/** A number as the amount field shows it. */
+export function amountAsInput(amount: number, locale: Locale) {
+  return locale === "nl" ? String(amount).replace(".", ",") : String(amount);
+}
+
+/** The time as the time input wants it, in the time zone of the device. */
+export function timeAsInput(now = new Date()) {
+  return [now.getHours(), now.getMinutes()].map((part) => String(part).padStart(2, "0")).join(":");
+}
+
+/** For example "vandaag 17:05" or "24 dec 2026, 17:05". */
+export function formatMoment(moment: string, locale: Locale, now = new Date()) {
+  const date = new Date(moment);
+  if (todayAsInput(date) === todayAsInput(now)) {
+    const today = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "day");
+    return `${today} ${timeAsInput(date)}`;
+  }
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}

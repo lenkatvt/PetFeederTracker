@@ -44,6 +44,37 @@ export const maxSchedule = {
   ],
 };
 
+export const maxToday = {
+  animalId: "max",
+  date: "2026-12-25",
+  status: "Overdue",
+  moments: [
+    {
+      momentId: "evening",
+      time: "17:00:00",
+      foodType: "brokken",
+      amount: 62.5,
+      unit: "Gram",
+      notes: null,
+      given: 0,
+      status: "Overdue",
+    },
+  ],
+};
+
+export const mealOfNancy = {
+  id: "meal",
+  kind: "Meal",
+  foodType: "brokken",
+  amount: 62.5,
+  unit: "Gram",
+  fedAt: "2026-12-24T16:05:00Z",
+  notes: null,
+  byName: "Nancy",
+  byMe: false,
+  canUndo: true,
+};
+
 const species: Species[] = [
   { code: "cat", name: { nl: "Kat", en: "Cat" } },
   { code: "dog", name: { nl: "Hond", en: "Dog" } },
@@ -55,5 +86,9 @@ export const server = setupServer(
   http.get("/api/animals", () => HttpResponse.json([max])),
   http.get("/api/animals/max", () => HttpResponse.json(max)),
   http.get("/api/animals/max/schedule", () => HttpResponse.json(maxSchedule)),
+  http.get("/api/feeding-days", () => HttpResponse.json([maxToday])),
+  http.get("/api/animals/max/feedings", () =>
+    HttpResponse.json({ feedings: [mealOfNancy], hasMore: false }),
+  ),
   http.get("/api/schedules", () => HttpResponse.json([maxSchedule])),
 );

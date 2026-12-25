@@ -12,6 +12,18 @@ public class ScheduleRepository(PetFeederDbContext db, TimeProvider time) : ISch
         IReadOnlyCollection<Guid> animalIds, CancellationToken cancellationToken) =>
         await Current().Where(s => animalIds.Contains(s.AnimalId)).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<FeedingSchedule>> ListBetweenAsync(
+        IReadOnlyCollection<Guid> animalIds, DateTime from, DateTime until, CancellationToken cancellationToken) =>
+        await Versions()
+            .Where(s => animalIds.Contains(s.AnimalId) && s.ValidFrom < until
+                && (s.ValidUntil == null || s.ValidUntil > from))
+            .ToListAsync(cancellationToken);
+
+    public Task<FeedingSchedule?> FindByMomentAsync(
+        Guid animalId, Guid momentId, CancellationToken cancellationToken) =>
+        Versions().SingleOrDefaultAsync(
+            s => s.AnimalId == animalId && s.Moments.Any(m => m.Id == momentId), cancellationToken);
+
     public async Task<FeedingSchedule?> ReplaceCurrentAsync(
         Guid animalId, Func<DateTime, FeedingSchedule?> createNext, CancellationToken cancellationToken)
     {
@@ -31,6 +43,7 @@ public class ScheduleRepository(PetFeederDbContext db, TimeProvider time) : ISch
         return next;
     }
 
-    private IQueryable<FeedingSchedule> Current() =>
-        db.FeedingSchedules.Include(s => s.Moments).Where(s => s.ValidUntil == null);
+    private IQueryable<FeedingSchedule> Versions() => db.FeedingSchedules.Include(s => s.Moments);
+
+    private IQueryable<FeedingSchedule> Current() => Versions().Where(s => s.ValidUntil == null);
 }

@@ -23,6 +23,11 @@ builder.Services.AddDbContext<PetFeederDbContext>(options =>
 builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
 builder.Services.AddScoped<IAnimalRepository, AnimalRepository>();
 builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
+builder.Services.AddScoped<IFeedingRepository, FeedingRepository>();
+builder.Services.AddSingleton(new FeedingRules(
+    builder.Configuration.GetValue("Feeding:CompletedPercent", 90),
+    builder.Configuration.GetValue("Feeding:SoonMinutes", 60),
+    builder.Configuration.GetValue("Feeding:RepeatMinutes", 60)));
 builder.Services.AddSingleton<ISpeciesCatalog>(JsonSpeciesCatalog.Load(
     Path.Combine(builder.Environment.ContentRootPath, "Content", "species")));
 builder.Services.AddSingleton<IPhotoStore>(new FilePhotoStore(Path.Combine(
@@ -31,6 +36,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<AnimalService>();
 builder.Services.AddScoped<ScheduleService>();
+builder.Services.AddScoped<FeedingService>();
 
 var app = builder.Build();
 

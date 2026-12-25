@@ -6,6 +6,7 @@ import { MomentFields } from "@/components/schedule/MomentFields";
 import { Button } from "@/components/ui/button";
 import { useSaveSchedule } from "@/hooks/useSchedules";
 import { useTranslations } from "@/hooks/useTranslations";
+import { amountAsInput } from "@/lib/format";
 import { DAYS } from "@/model/feeding";
 import {
   MAX_MOMENTS,
@@ -42,7 +43,7 @@ export function ScheduleForm({ schedule }: { schedule: Schedule }) {
               days,
               time,
               foodType,
-              amount: t.locale === "nl" ? String(amount).replace(".", ",") : String(amount),
+              amount: amountAsInput(amount, t.locale),
               unit,
               notes: notes ?? "",
             })),

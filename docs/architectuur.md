@@ -93,6 +93,11 @@ De dag is voltooid als alle momenten van die dag voltooid zijn. 90% en 60 minute
 
 **Dubbel voederen:** is het moment al voltooid of gaf iemand minder dan 60 minuten geleden eten, dan antwoordt de API met `409` en wie dat was. De gebruiker kan bevestigen en alsnog registreren.
 
+- Twee soorten voer op hetzelfde tijdstip zijn twee momenten. Die geven geen waarschuwing over elkaar.
+- Snacks geven geen waarschuwing en tellen er ook niet voor mee.
+- De controle en het opslaan gebeuren in één transactie. Tikken twee mensen tegelijk, dan krijgt één van hen de waarschuwing.
+- De instellingen staan in `appsettings.json` onder `Feeding`.
+
 ## 5. API-endpoints
 
 | Methode en pad | Doel |
@@ -106,6 +111,7 @@ De dag is voltooid als alle momenten van die dag voltooid zijn. 90% en 60 minute
 | `PUT /api/animals/{id}/group` | Delen met een groep of weer privé maken |
 | `GET /api/schedules` | Huidige schema's van alle zichtbare dieren |
 | `GET, PUT /api/animals/{id}/schedule` | Voedingsschema. Zonder beurten opslaan beëindigt het schema |
+| `GET /api/feeding-days?date=` | Wat elk zichtbaar dier vandaag of op die dag moet krijgen en al kreeg, met status |
 | `GET, POST /api/animals/{id}/feedings` | Geschiedenis (per pagina), registreren |
 | `DELETE /api/feedings/{id}` | Ongedaan maken |
 | `GET, PUT /api/animals/{id}/reminder` | Mijn reminder voor dit dier |

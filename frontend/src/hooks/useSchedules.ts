@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FEEDING_DAYS_KEY } from "@/hooks/useFeedings";
 import type { ScheduleUpdate } from "@/model/schemas";
 import { getSchedule, getSchedules, saveSchedule } from "@/services/scheduleService";
 
@@ -21,7 +22,10 @@ export function useSaveSchedule(animalId: string) {
     mutationFn: (update: ScheduleUpdate) => saveSchedule(animalId, update),
     onSuccess: (schedule) => {
       queryClient.setQueryData([...SCHEDULES_KEY, animalId], schedule);
-      return queryClient.invalidateQueries({ queryKey: SCHEDULES_KEY, exact: true });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: SCHEDULES_KEY, exact: true }),
+        queryClient.invalidateQueries({ queryKey: FEEDING_DAYS_KEY }),
+      ]);
     },
   });
 }

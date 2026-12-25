@@ -16,7 +16,7 @@ describe("my animals", () => {
   it("shows the animals on the home page too", async () => {
     renderApp("/");
 
-    expect(await screen.findByRole("link", { name: /Max\s*Hond/ })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Max" })).toHaveAttribute(
       "href",
       "/animals/max",
     );
@@ -121,7 +121,7 @@ describe("the profile of an animal", () => {
     expect(await screen.findByRole("heading", { name: "Max" })).toBeInTheDocument();
     expect(await screen.findByText("62,5 g brokken")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /anpassen/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /foto|verwijderen/i })).not.toBeInTheDocument();
   });
 
   it.each(["/animals/gone", "/animals/gone/edit"])(

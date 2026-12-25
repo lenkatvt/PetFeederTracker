@@ -52,6 +52,7 @@ public class FeedingRecord
 
         // Clocks of phones differ a little.
         if (fedAt > now.AddMinutes(5)) throw new DomainRuleException("The feeding time cannot be in the future.");
+        if (fedAt < now.AddYears(-1)) throw new DomainRuleException("The feeding time is more than a year ago.");
 
         return new FeedingRecord
         {

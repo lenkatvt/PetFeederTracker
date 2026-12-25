@@ -7,6 +7,10 @@ public interface IAnimalRepository
 
     Task<VisibleAnimal?> FindVisibleAsync(Guid animalId, Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>The time zone in which each animal is fed: that of its group, or of its owner.</summary>
+    Task<IReadOnlyDictionary<Guid, string>> ListTimeZonesAsync(
+        IReadOnlyCollection<Guid> animalIds, CancellationToken cancellationToken);
+
     void Add(Animal animal);
 
     void Remove(Animal animal);
