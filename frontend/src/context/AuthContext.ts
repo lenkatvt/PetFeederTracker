@@ -1,6 +1,7 @@
 import { createContext } from "react";
 
-export type AuthStatus = "loading" | "anonymous" | "authenticated" | "unavailable";
+/** Offline: who was logged in here can go on without a connection. */
+export type AuthStatus = "loading" | "anonymous" | "authenticated" | "offline" | "unavailable";
 
 export interface Auth {
   status: AuthStatus;

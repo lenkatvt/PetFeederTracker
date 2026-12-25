@@ -17,7 +17,7 @@ import { useFeedingDays } from "@/hooks/useFeedings";
 import { useGroupOf } from "@/hooks/useGroups";
 import { useTranslations } from "@/hooks/useTranslations";
 import { formatAge, formatDate, formatWeight } from "@/lib/format";
-import { hasStatus } from "@/lib/queryClient";
+import { hasStatus } from "@/lib/api";
 import type { Animal } from "@/model/schemas";
 
 export function AnimalPage() {

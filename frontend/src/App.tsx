@@ -1,3 +1,4 @@
+import { useIsRestoring } from "@tanstack/react-query";
 import { Route, Routes } from "react-router";
 import { CenteredMessage } from "@/components/CenteredMessage";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -21,11 +22,12 @@ import { WelcomePage } from "@/pages/WelcomePage";
 
 export default function App() {
   const { status } = useAuth();
+  const isRestoring = useIsRestoring();
   const t = useTranslations();
   // Here, so an invitation is kept before the user leaves to log in.
   useInvitationToken();
 
-  if (status === "loading") {
+  if (status === "loading" || isRestoring) {
     return (
       <CenteredMessage>
         <p role="status">{t.common.loading}</p>

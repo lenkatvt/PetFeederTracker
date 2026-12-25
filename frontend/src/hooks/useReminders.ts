@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { DEVICE_KEY } from "@/lib/queryClient";
 import type { Reminder } from "@/model/schemas";
 import * as reminderService from "@/services/reminderService";
 
-const DEVICE_KEY = ["device"];
 const reminderKey = (animalId: string) => ["reminder", animalId];
 
 export function useReminder(animalId: string) {

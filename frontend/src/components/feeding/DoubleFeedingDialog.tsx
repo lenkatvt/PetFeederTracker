@@ -13,7 +13,7 @@ import { useDescribeFeeding } from "@/hooks/useDescribeFeeding";
 import type { useRegisterFeeding } from "@/hooks/useFeedings";
 import { useTranslations } from "@/hooks/useTranslations";
 import { formatMoment } from "@/lib/format";
-import { hasStatus } from "@/lib/queryClient";
+import { hasStatus } from "@/lib/api";
 import { doubleFeedingSchema } from "@/model/schemas";
 
 interface RegistrationProps {

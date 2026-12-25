@@ -3,11 +3,13 @@ import { CenteredMessage } from "@/components/CenteredMessage";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { INVITE_PATH } from "@/hooks/useInvitationToken";
+import { useWaitingCount } from "@/hooks/useOutbox";
 import { useTranslations } from "@/hooks/useTranslations";
 
 export function WelcomePage() {
   const { login, register } = useAuth();
   const t = useTranslations();
+  const { data: waiting = 0 } = useWaitingCount();
   const isInvited = useLocation().pathname === INVITE_PATH;
 
   return (
@@ -18,6 +20,7 @@ export function WelcomePage() {
       <p className="text-lg text-muted-foreground">
         {isInvited ? t.welcome.invitedText : t.welcome.text}
       </p>
+      {waiting > 0 && <p role="status">{t.offline.waitingForLogin(waiting)}</p>}
       <div className="mt-2 flex w-full flex-col gap-3">
         <Button onClick={login}>{t.welcome.login}</Button>
         <Button variant="secondary" onClick={register}>

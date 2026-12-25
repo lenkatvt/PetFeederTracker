@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useDescribeMoment } from "@/hooks/useDescribeMoment";
 import { useRegisterFeeding, useUndoFeeding } from "@/hooks/useFeedings";
+import { useOutbox } from "@/hooks/useOutbox";
 import { useTranslations } from "@/hooks/useTranslations";
 import { formatAmount, formatNextDate } from "@/lib/format";
 import type { Animal, DayMoment, FeedingDay } from "@/model/schemas";
@@ -24,6 +25,8 @@ export function TodayCards({ animals, days, showNames = true }: TodayCardsProps)
   const describe = useDescribeMoment();
   const registration = useRegisterFeeding();
   const undo = useUndoFeeding();
+  const { data: outbox = [] } = useOutbox();
+  const isWaiting = outbox.some(({ feeding }) => feeding.id === registration.data?.id);
 
   const animalName = animals.find(({ id }) => id === registration.variables?.animalId)?.name ?? "";
 
@@ -68,7 +71,8 @@ export function TodayCards({ animals, days, showNames = true }: TodayCardsProps)
             <span className="min-w-0 break-words">
               {undo.isError
                 ? t.feeding.undoFailed
-                : t.feeding.given(animalName, describe.portion(registration.data))}
+                : t.feeding.given(animalName, describe.portion(registration.data))}{" "}
+              {isWaiting && t.offline.kept}
             </span>
             <button
               type="button"

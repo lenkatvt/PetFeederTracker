@@ -4,7 +4,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useAcceptInvitation, useInvitation } from "@/hooks/useGroups";
 import { forgetInvitation, useInvitationToken } from "@/hooks/useInvitationToken";
 import { useTranslations } from "@/hooks/useTranslations";
-import { hasStatus } from "@/lib/queryClient";
+import { hasStatus } from "@/lib/api";
 import type { Invitation } from "@/model/schemas";
 
 /** Where the link of an invitation leads to. */

@@ -181,10 +181,14 @@ Bij het verwijderen van een account verdwijnen alle eigen dieren, ook de gedeeld
 1. De service worker bewaart de app zelf; eerder geladen gegevens staan in IndexedDB.
 2. Een registratie zonder internet krijgt een eigen id en komt in een wachtrij, zichtbaar als "wacht op synchronisatie".
 3. Zodra er internet en een geldige login is, wordt de wachtrij verstuurd. Hetzelfde id twee keer versturen maakt geen dubbele registratie.
-4. Voederden twee mensen offline hetzelfde dier, dan blijven beide registraties staan, want beide zijn echt gebeurd. De groep krijgt een waarschuwing.
+4. Voederden twee mensen offline hetzelfde dier, dan blijven beide registraties staan, want beide zijn echt gebeurd. Wie de registratie verstuurt, krijgt een waarschuwing.
 5. Uitloggen wist de lokale gegevens. Staan er nog registraties in de wachtrij, dan waarschuwt de app eerst.
 
-Alleen registreren werkt offline. Dieren en schema's aanpassen kan enkel online.
+6. Weigert de server een registratie, bijvoorbeeld omdat het dier verwijderd is, dan ziet de gebruiker dat.
+
+Alleen registreren werkt offline. Dieren en schema's aanpassen kan enkel online. Zo'n formulier opent pas met de nieuwste gegevens, zodat niemand ongemerkt het werk van een ander overschrijft.
+
+Offline berekent de app zelf de status van vandaag, met de klok van het toestel (`frontend/src/model/offlineDays.ts`). De regels zijn dezelfde als onder `Feeding` in `appsettings.json`; wie ze daar wijzigt, wijzigt ze ook hier. Keuzes en gevolgen staan in [ADR 9](adr/0009-offline-met-een-eigen-service-worker.md).
 
 ## 9. Reminders
 

@@ -7,7 +7,7 @@ import { useAnimals } from "@/hooks/useAnimals";
 import { useFeedingDays } from "@/hooks/useFeedings";
 import { useProfile } from "@/hooks/useProfile";
 import { useTranslations } from "@/hooks/useTranslations";
-import type { FeedingStatus } from "@/model/feeding";
+import { BY_URGENCY, type FeedingStatus } from "@/model/feeding";
 import type { Animal, FeedingDay } from "@/model/schemas";
 
 export function HomePage() {
@@ -41,14 +41,7 @@ export function HomePage() {
   );
 }
 
-const BY_URGENCY: (FeedingStatus | null)[] = [
-  "Overdue",
-  "Soon",
-  "Partial",
-  "Planned",
-  "Completed",
-  null,
-];
+const ORDER: (FeedingStatus | null)[] = [...BY_URGENCY, null];
 
 function Today({ animals, days }: { animals: Animal[]; days: FeedingDay[] }) {
   const t = useTranslations();
@@ -56,7 +49,7 @@ function Today({ animals, days }: { animals: Animal[]; days: FeedingDay[] }) {
   const [daysOnArrival] = useState(days);
   const urgency = ({ id }: Animal) => {
     const status = daysOnArrival.find(({ animalId }) => animalId === id)?.status ?? null;
-    return BY_URGENCY.indexOf(status);
+    return ORDER.indexOf(status);
   };
 
   return (

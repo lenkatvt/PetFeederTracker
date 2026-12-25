@@ -53,7 +53,7 @@ describe("feeding with one tap", () => {
     await userEvent.click(await giveButton());
 
     expect(await screen.findByText("Voltooid")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/Max kreeg 62,5\sg brokken\./);
+    expect(screen.getByText(/Max kreeg 62,5\sg brokken\./)).toBeInTheDocument();
     expect(sent[0]).toMatchObject({
       kind: "Meal",
       momentId: "evening",

@@ -279,6 +279,18 @@ export interface FeedingRequest extends Omit<
   confirmed?: boolean;
 }
 
+/** A feeding that was registered without a connection. */
+export interface OutboxItem {
+  userId: string;
+  /** Kept here, because the animal can be gone later. */
+  animalName: string;
+  feeding: FeedingRequest;
+  /** Refused and double are for telling the user. */
+  state: "waiting" | "refused" | "double";
+  /** What the animal ate already, when it was double. */
+  previous?: Feeding;
+}
+
 /** In minutes. Null means no message. */
 export const reminderSchema = z.object({
   minutesBefore: z.number().nullable(),

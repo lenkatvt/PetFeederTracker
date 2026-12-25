@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { download } from "@/lib/download";
+import { forgetUser } from "@/lib/offlineStore";
 import { shrinkPhoto, toDataUrl } from "@/lib/photo";
 import { unsubscribeDevice } from "@/lib/pushDevice";
 import * as profileService from "@/services/profileService";
@@ -12,7 +13,7 @@ export function useProfile() {
   return useQuery({
     queryKey: PROFILE_KEY,
     queryFn: profileService.getProfile,
-    enabled: status === "authenticated",
+    enabled: status === "authenticated" || status === "offline",
   });
 }
 
@@ -63,6 +64,7 @@ export function useDeleteAccount() {
     mutationFn: profileService.deleteAccount,
     // Nothing may be loaded again here: any request would create a new, empty profile.
     onSuccess: async () => {
+      await forgetUser().catch(() => undefined);
       localStorage.clear();
       // The data is gone already, so a browser that refuses this must not stop the rest.
       await unsubscribeDevice().catch(() => undefined);

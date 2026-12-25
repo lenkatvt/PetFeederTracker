@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { useParams } from "react-router";
 import { AnimalForm } from "@/components/animals/AnimalForm";
 import { BackLink } from "@/components/BackLink";
 import { QueryGate } from "@/components/QueryGate";
 import { useAnimal, useSpecies } from "@/hooks/useAnimals";
 import { useTranslations } from "@/hooks/useTranslations";
-import { hasStatus } from "@/lib/queryClient";
+import { hasStatus } from "@/lib/api";
 import type { Animal } from "@/model/schemas";
 
 export function AnimalFormPage() {
@@ -26,6 +27,7 @@ function AddAnimal() {
 
 function EditAnimal({ id }: { id: string }) {
   const t = useTranslations();
+  const [openedAt] = useState(Date.now);
   const query = useAnimal(id);
 
   if (hasStatus(query.error, 404) || query.data?.canEdit === false) {
@@ -38,7 +40,7 @@ function EditAnimal({ id }: { id: string }) {
   }
 
   return (
-    <QueryGate query={query} errorText={t.animals.loadFailed}>
+    <QueryGate query={query} loadedSince={openedAt} errorText={t.animals.loadFailed}>
       {(animal) => (
         <>
           <BackLink to={`/animals/${id}`}>{animal.name}</BackLink>

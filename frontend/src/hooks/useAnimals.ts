@@ -4,7 +4,7 @@ import { shrinkPhoto, toDataUrl } from "@/lib/photo";
 import type { Animal, AnimalUpdate } from "@/model/schemas";
 import * as animalService from "@/services/animalService";
 
-const ANIMALS_KEY = ["animals"];
+export const ANIMALS_KEY = ["animals"];
 
 export function useSpecies() {
   return useQuery({
@@ -25,10 +25,15 @@ export function useAnimals() {
   return useQuery({ queryKey: ANIMALS_KEY, queryFn: animalService.getAnimals });
 }
 
+/** Starts with what the list knows, so every animal can be opened without internet. */
 export function useAnimal(id: string) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: [...ANIMALS_KEY, id],
     queryFn: () => animalService.getAnimal(id),
+    initialData: () =>
+      queryClient.getQueryData<Animal[]>(ANIMALS_KEY)?.find((animal) => animal.id === id),
+    initialDataUpdatedAt: () => queryClient.getQueryState(ANIMALS_KEY)?.dataUpdatedAt,
   });
 }
 

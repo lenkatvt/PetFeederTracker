@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck, KeyRound, LogOut, TriangleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { DataCard } from "@/components/account/DataCard";
 import { ChoiceField } from "@/components/ChoiceField";
 import { PersonPicture } from "@/components/PersonPicture";
@@ -12,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsOffline, useOutbox } from "@/hooks/useOutbox";
 import { useChangeProfilePhoto, useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { useTurnOffDevice } from "@/hooks/useReminders";
 import { useTranslations } from "@/hooks/useTranslations";
@@ -19,8 +21,8 @@ import { profileFormSchema, themeSchema, type Profile } from "@/model/schemas";
 
 export function SettingsPage() {
   const t = useTranslations();
-  const { changePassword, logout } = useAuth();
-  const turnOffDevice = useTurnOffDevice();
+  const { changePassword } = useAuth();
+  const isOffline = useIsOffline();
 
   return (
     <>
@@ -34,24 +36,56 @@ export function SettingsPage() {
           <h2 className="text-xl">{t.settings.account}</h2>
           <p className="text-muted-foreground">{t.settings.accountText}</p>
           <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" onClick={changePassword}>
+            <Button variant="secondary" disabled={isOffline} onClick={changePassword}>
               <KeyRound aria-hidden />
               {t.settings.changePassword}
             </Button>
-            <Button
-              variant="secondary"
-              disabled={turnOffDevice.isPending}
-              // Whoever uses this device next must not see these reminders.
-              onClick={() => turnOffDevice.mutate(undefined, { onSettled: logout })}
-            >
-              <LogOut aria-hidden />
-              {t.settings.logout}
-            </Button>
+            <LogoutButton isOffline={isOffline} />
           </div>
+          {isOffline && <p>{t.offline.needed}</p>}
         </CardContent>
       </Card>
       <DataCard />
     </>
+  );
+}
+
+/** The login page has to end the session too, so this needs internet. */
+function LogoutButton({ isOffline }: { isOffline: boolean }) {
+  const t = useTranslations();
+  const { logout } = useAuth();
+  const { data: items = [] } = useOutbox();
+  const turnOffDevice = useTurnOffDevice();
+  const waiting = items.filter(({ state }) => state === "waiting").length;
+  // Whoever uses this device next must not see these reminders.
+  const leave = () => turnOffDevice.mutate(undefined, { onSettled: logout });
+  const content = (
+    <>
+      <LogOut aria-hidden />
+      {t.settings.logout}
+    </>
+  );
+
+  if (waiting === 0 || isOffline) {
+    return (
+      <Button variant="secondary" disabled={isOffline || turnOffDevice.isPending} onClick={leave}>
+        {content}
+      </Button>
+    );
+  }
+  return (
+    <ConfirmButton
+      button={<Button variant="secondary" />}
+      title={t.offline.logoutTitle}
+      text={t.offline.logoutText(waiting)}
+      confirm={t.offline.logoutAnyway}
+      failed=""
+      // Logging out goes on, even when the notifications could not be turned off.
+      mutation={{ isPending: turnOffDevice.isPending, isError: false }}
+      onConfirm={leave}
+    >
+      {content}
+    </ConfirmButton>
   );
 }
 

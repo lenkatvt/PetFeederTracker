@@ -27,8 +27,11 @@ export async function getRecentFeedings(): Promise<Feeding[]> {
   return z.array(feedingSchema).parse(data);
 }
 
-export async function registerFeeding({ animalId, ...feeding }: FeedingRequest): Promise<Feeding> {
-  const { data } = await api.post(`/animals/${animalId}/feedings`, feeding);
+export async function registerFeeding(
+  { animalId, ...feeding }: FeedingRequest,
+  timeout: number,
+): Promise<Feeding> {
+  const { data } = await api.post(`/animals/${animalId}/feedings`, feeding, { timeout });
   return feedingSchema.parse(data);
 }
 

@@ -25,6 +25,27 @@ const nl = {
     title: "Inloggen lukt nu niet",
     text: "We kunnen de loginserver niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
   },
+  offline: {
+    title: "Je bent offline",
+    text: "Je ziet wat het laatst geladen is. Voedingen registreren kan. Iets anders aanpassen kan pas weer met internet.",
+    needed: "Hiervoor heb je internet nodig.",
+    kept: "Dat wordt verstuurd zodra er verbinding is.",
+    waiting: (count: number) =>
+      count === 1 ? "1 voeding wacht op verbinding" : `${count} voedingen wachten op verbinding`,
+    waitingForLogin: (count: number) =>
+      count === 1
+        ? "1 voeding wacht op dit toestel. Log in om ze te versturen."
+        : `${count} voedingen wachten op dit toestel. Log in om ze te versturen.`,
+    double: (name: string) => `${name} kreeg misschien dubbel eten`,
+    bothKept: "Beide voedingen zijn bewaard.",
+    refused: "Een voeding kon niet worden bewaard",
+    refusedText: "Misschien is het dier verwijderd, of deel je het niet meer.",
+    seen: "Begrepen",
+    logoutTitle: "Uitloggen zonder te versturen?",
+    logoutText: (count: number) =>
+      `${count === 1 ? "1 voeding is" : `${count} voedingen zijn`} nog niet verstuurd. Bij het uitloggen gaat dat verloren.`,
+    logoutAnyway: "Toch uitloggen",
+  },
   home: {
     greeting: (name: string) => `Hoi ${name}!`,
     toFeed: (open: number, total: number) =>
@@ -373,6 +394,27 @@ const en: Translations = {
   unavailable: {
     title: "You can't log in right now",
     text: "We can't reach the login server. Check your internet connection and try again.",
+  },
+  offline: {
+    title: "You are offline",
+    text: "You see what was loaded last. You can register feedings. Changing anything else needs internet.",
+    needed: "You need internet for this.",
+    kept: "It will be sent when there is a connection.",
+    waiting: (count) =>
+      count === 1 ? "1 feeding waits for a connection" : `${count} feedings wait for a connection`,
+    waitingForLogin: (count) =>
+      count === 1
+        ? "1 feeding waits on this device. Log in to send it."
+        : `${count} feedings wait on this device. Log in to send them.`,
+    double: (name) => `${name} may have been fed twice`,
+    bothKept: "Both feedings are stored.",
+    refused: "A feeding could not be stored",
+    refusedText: "Maybe the animal was deleted, or you no longer share it.",
+    seen: "Got it",
+    logoutTitle: "Log out without sending?",
+    logoutText: (count) =>
+      `${count === 1 ? "1 feeding was" : `${count} feedings were`} not sent yet. Logging out loses this.`,
+    logoutAnyway: "Log out anyway",
   },
   home: {
     greeting: (name) => `Hi ${name}!`,

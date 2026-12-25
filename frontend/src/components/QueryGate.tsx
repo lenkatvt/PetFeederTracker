@@ -7,14 +7,20 @@ import { useTranslations } from "@/hooks/useTranslations";
 interface QueryGateProps<T> {
   query: UseQueryResult<T>;
   errorText: string;
+  /** For forms: waits for the latest data, because saving older data would undo the work of others. */
+  loadedSince?: number;
   children: (data: T) => ReactNode;
 }
 
 /** Shows its content once the data is loaded, and a loading or error state until then. */
-export function QueryGate<T>({ query, errorText, children }: QueryGateProps<T>) {
+export function QueryGate<T>({ query, errorText, loadedSince = 0, children }: QueryGateProps<T>) {
   const t = useTranslations();
 
-  if (query.data !== undefined) return children(query.data);
+  if (query.data !== undefined && query.dataUpdatedAt >= loadedSince) {
+    return children(query.data);
+  }
+
+  if (query.fetchStatus === "paused") return <p>{t.offline.needed}</p>;
 
   if (query.isError) {
     return (

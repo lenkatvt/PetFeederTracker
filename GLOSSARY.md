@@ -22,3 +22,4 @@ De code is Engels, de app is Nederlands of Engels.
 | DoubleFeeding | Waarschuwing | Het dier kreeg deze maaltijd waarschijnlijk al. |
 | Portion | Portie | Voer, hoeveelheid en eenheid samen. |
 | FeedingRecord | Registratie | Voer dat een dier echt kreeg: een Meal (maaltijd) of Snack (tussendoortje). |
+| Outbox | Wachtrij | Registraties die zonder verbinding gemaakt zijn en nog verstuurd moeten worden. Staat alleen op het toestel. |

@@ -15,7 +15,9 @@ export const auth = {
 };
 
 export function renderApp(path = "/", status: AuthStatus = "authenticated") {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { networkMode: "always" } },
+  });
   render(
     <QueryClientProvider client={queryClient}>
       <AuthContext value={{ status, ...auth }}>

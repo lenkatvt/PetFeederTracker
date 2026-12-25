@@ -1,6 +1,11 @@
 import { House, PawPrint, Settings, Soup, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
+import { OfflineNotice } from "@/components/layout/OfflineNotice";
+import { useAnimals } from "@/hooks/useAnimals";
+import { useGroups } from "@/hooks/useGroups";
+import { useSendOutbox } from "@/hooks/useOutbox";
 import { useDevice } from "@/hooks/useReminders";
+import { useSchedules } from "@/hooks/useSchedules";
 import { useTranslations } from "@/hooks/useTranslations";
 
 /** The menu is at the bottom on a phone and on the left on a wide screen. */
@@ -8,6 +13,11 @@ export function AppLayout() {
   const t = useTranslations();
   // On every page, so reminders always go to whoever is logged in on this device.
   useDevice();
+  useSendOutbox();
+  // Loaded on every page, so they are on this device before the internet is gone.
+  useAnimals();
+  useSchedules();
+  useGroups();
   const items = [
     { to: "/", label: t.nav.home, Icon: House },
     { to: "/animals", label: t.nav.animals, Icon: PawPrint },
@@ -47,6 +57,7 @@ export function AppLayout() {
       </header>
       <main id="content" tabIndex={-1} className="flex-1 p-4 pb-28 outline-none md:p-8">
         <div className="mx-auto max-w-2xl">
+          <OfflineNotice />
           <Outlet />
         </div>
       </main>
