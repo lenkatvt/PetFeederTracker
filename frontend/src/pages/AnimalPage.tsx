@@ -1,5 +1,6 @@
 import { Pencil } from "lucide-react";
 import { Link, useParams } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { AnimalPicture } from "@/components/animals/AnimalPicture";
 import { DeleteAnimalButton } from "@/components/animals/DeleteAnimalButton";
 import { FeedingHistory } from "@/components/feeding/FeedingHistory";
@@ -29,7 +30,7 @@ export function AnimalPage() {
     <>
       <BackLink to="/animals">{t.animals.back}</BackLink>
       {hasStatus(animal.error, 404) ? (
-        <h1 className="text-2xl">{t.animals.notFound}</h1>
+        <PageTitle className="text-2xl">{t.animals.notFound}</PageTitle>
       ) : (
         <QueryGate query={animal} errorText={t.animals.loadFailed}>
           {(loaded) => <AnimalProfile animal={loaded} />}
@@ -50,7 +51,7 @@ function AnimalProfile({ animal }: { animal: Animal }) {
       <div className="flex items-center gap-4">
         <AnimalPicture animal={animal} className="size-28 rounded-[28px]" />
         <div className="min-w-0">
-          <h1 className="text-3xl break-words">{animal.name}</h1>
+          <PageTitle>{animal.name}</PageTitle>
           <p className="text-lg">{speciesName(animal.speciesCode)}</p>
           <p className="text-muted-foreground">
             {animal.groupId

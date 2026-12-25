@@ -29,9 +29,9 @@ export function MemberList({ group }: { group: Group }) {
         <h2 className="mb-2 text-xl">{t.groups.members}</h2>
         <ul className="divide-y">
           {group.members.map((member) => (
-            <li key={member.userId} className="flex min-h-16 items-center gap-2 py-2">
+            <li key={member.userId} className="flex min-h-16 flex-wrap items-center gap-2 py-2">
               <PersonPicture {...member} />
-              <span className="min-w-0 flex-1 font-medium break-words">
+              <span className="min-w-24 flex-1 font-medium break-words">
                 {member.name}
                 {member.isMe && ` (${t.groups.me})`}
               </span>

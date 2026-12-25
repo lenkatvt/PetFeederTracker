@@ -1,3 +1,4 @@
+import { PageTitle } from "@/components/PageTitle";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck, KeyRound, LogOut, TriangleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -26,7 +27,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <h1 className="mb-5 text-3xl">{t.settings.title}</h1>
+      <PageTitle className="mb-5">{t.settings.title}</PageTitle>
       <QueryGate query={useProfile()} errorText={t.profileError}>
         {(profile) => <ProfileSettings profile={profile} />}
       </QueryGate>

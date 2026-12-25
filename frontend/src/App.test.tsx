@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { keycloak } from "@/lib/keycloak";
 import { auth, renderApp } from "@/test/renderApp";
 import { bob, server } from "@/test/server";
@@ -127,4 +127,18 @@ describe("settings", () => {
     expect(auth.changePassword).toHaveBeenCalledOnce();
     expect(auth.logout).toHaveBeenCalledOnce();
   });
+});
+
+it("gives every page its own title, and starts it at the top", async () => {
+  const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+  renderApp("/");
+  await screen.findByRole("heading", { name: "Hoi Bob!" });
+  expect(document.title).toBe("Hoi Bob! - Animal Feeding Tracker");
+  expect(document.body).toHaveFocus();
+
+  await userEvent.click(screen.getByRole("link", { name: "Instellingen" }));
+
+  expect(await screen.findByRole("main", { name: "Instellingen" })).toHaveFocus();
+  expect(document.title).toBe("Instellingen - Animal Feeding Tracker");
+  expect(scrollTo).toHaveBeenCalledWith(0, 0);
 });

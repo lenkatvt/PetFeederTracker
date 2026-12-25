@@ -97,7 +97,7 @@ public class SchedulesControllerTest(PetFeederApi api) : IClassFixture<PetFeeder
     public static TheoryData<object> Invalid =>
     [
         Moment(days: []), Moment(days: ["Someday"]), Moment(amount: 0), Moment(amount: 100_001),
-        Moment(unit: "Bucket"), Moment(foodType: " "), Moment(time: "25:00:00"), new { days = Weekend }
+        Moment(unit: "Bucket"), Moment(foodType: " "), Moment(time: "25:00:00"), null!, new { days = Weekend }
     ];
 
     [Theory]

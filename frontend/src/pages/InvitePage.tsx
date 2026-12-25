@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { QueryGate } from "@/components/QueryGate";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAcceptInvitation, useInvitation } from "@/hooks/useGroups";
@@ -16,7 +17,7 @@ export function InvitePage() {
   if (!token || hasStatus(invitation.error, 404)) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <h1 className="text-3xl">{t.invitation.invalidTitle}</h1>
+        <PageTitle>{t.invitation.invalidTitle}</PageTitle>
         <p className="text-lg text-muted-foreground">{t.invitation.invalidText}</p>
         <Link to="/" className={buttonVariants()}>
           {t.notFound.home}
@@ -41,7 +42,7 @@ function Join({ token, invitation }: { token: string; invitation: Invitation }) 
   if (alreadyMember) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <h1 className="text-3xl break-words">{t.invitation.alreadyIn(groupName)}</h1>
+        <PageTitle>{t.invitation.alreadyIn(groupName)}</PageTitle>
         <Link to={`/connections/${groupId}`} className={buttonVariants()}>
           {t.invitation.toGroup}
         </Link>
@@ -51,7 +52,7 @@ function Join({ token, invitation }: { token: string; invitation: Invitation }) 
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <h1 className="max-w-full text-3xl break-words">{t.invitation.joinTitle(groupName)}</h1>
+      <PageTitle>{t.invitation.joinTitle(groupName)}</PageTitle>
       <p className="text-lg text-muted-foreground">{t.invitation.joinText}</p>
       {accept.isError && (
         <p role="alert" className="text-destructive">

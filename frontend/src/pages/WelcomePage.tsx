@@ -1,4 +1,5 @@
 import { useLocation } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { CenteredMessage } from "@/components/CenteredMessage";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -16,7 +17,7 @@ export function WelcomePage() {
     <CenteredMessage>
       <img src="/icon.svg" alt="" className="size-28" />
       <p className="font-heading text-lg font-semibold text-primary">{t.appName}</p>
-      <h1 className="text-3xl">{isInvited ? t.welcome.invitedTitle : t.welcome.title}</h1>
+      <PageTitle>{isInvited ? t.welcome.invitedTitle : t.welcome.title}</PageTitle>
       <p className="text-lg text-muted-foreground">
         {isInvited ? t.welcome.invitedText : t.welcome.text}
       </p>

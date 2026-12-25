@@ -20,12 +20,12 @@ describe("the feeding page", () => {
     );
     renderApp("/feeding");
 
-    await userEvent.click(await screen.findByRole("button", { name: "zondag" }));
+    await userEvent.click(await screen.findByRole("button", { name: "zo, zondag" }));
     const planned = () => screen.getAllByText(/62,5\sg brokken/).map((p) => p.closest("li"));
     expect(planned()[0]).toHaveTextContent(/08:00.*Ivy/);
     expect(planned()[1]).toHaveTextContent(/17:00.*Max/);
 
-    await userEvent.click(screen.getByRole("button", { name: "maandag" }));
+    await userEvent.click(screen.getByRole("button", { name: "ma, maandag" }));
     expect(planned()).toHaveLength(1);
 
     await userEvent.selectOptions(screen.getByLabelText("Toon"), "Ivy");

@@ -40,6 +40,7 @@ public class AnimalTest
         { Max with { Name = "" }, "The name is required." },
         { Max with { SpeciesCode = " " }, "The species is required." },
         { Max with { BirthDate = Today.AddDays(1) }, "The birth date cannot be in the future." },
+        { Max with { BirthDate = new DateOnly(1899, 12, 31) }, "The birth date is too long ago." },
         { Max with { Sex = (Sex)9 }, "The sex is unknown." },
         { Max with { Colors = new string('a', 101) }, "The colors has at most 100 characters." },
         { Max with { Breed = new string('a', 101) }, "The breed has at most 100 characters." },
@@ -108,6 +109,14 @@ public class AnimalTest
         animal.RecordWeight(29_500, Today, Today);
 
         Assert.Equal(29_500, Assert.Single(animal.Weights).Grams);
+    }
+
+    [Fact]
+    public void ShouldAcceptTheEarliestBirthDate()
+    {
+        var animal = Animal.Create(_owner, Max with { BirthDate = Animal.EarliestBirthDate }, Today);
+
+        Assert.Equal(new DateOnly(1900, 1, 1), animal.BirthDate);
     }
 
     [Theory]

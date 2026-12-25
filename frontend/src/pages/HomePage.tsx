@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageTitle } from "@/components/PageTitle";
 import { NoAnimals } from "@/components/animals/NoAnimals";
 import { RecentFeedings } from "@/components/feeding/RecentFeedings";
 import { TodayCards } from "@/components/feeding/TodayCards";
@@ -20,7 +21,7 @@ export function HomePage() {
     <QueryGate query={profile} errorText={t.profileError}>
       {({ displayName }) => (
         <>
-          <h1 className="mb-2 text-3xl break-words">{t.home.greeting(displayName)}</h1>
+          <PageTitle className="mb-2">{t.home.greeting(displayName)}</PageTitle>
           <QueryGate query={animals} errorText={t.animals.loadFailed}>
             {(list) =>
               list.length === 0 ? (

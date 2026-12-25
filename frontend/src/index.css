@@ -115,6 +115,8 @@
   }
   html {
     @apply font-sans;
+    /* The menu at the bottom must not cover what has the focus. */
+    @apply scroll-pb-36 scroll-pt-4 md:scroll-pb-4;
   }
   body {
     @apply bg-background text-foreground;

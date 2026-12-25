@@ -1,6 +1,7 @@
 import { LayoutGrid, List, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { AnimalList } from "@/components/animals/AnimalList";
 import { NoAnimals } from "@/components/animals/NoAnimals";
 import { QueryGate } from "@/components/QueryGate";
@@ -22,7 +23,7 @@ export function AnimalsPage() {
 
   return (
     <>
-      <h1 className="mb-5 text-3xl">{t.animals.title}</h1>
+      <PageTitle className="mb-5">{t.animals.title}</PageTitle>
       <QueryGate query={animals} errorText={t.animals.loadFailed}>
         {(list) =>
           list.length === 0 ? (

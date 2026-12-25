@@ -20,7 +20,7 @@ export function StatusBadge({ status }: { status?: FeedingStatus | null }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-2 text-sm font-bold whitespace-nowrap",
+        "inline-flex max-w-full items-center gap-1.5 rounded-full py-1 pr-3 pl-2 text-sm font-bold",
         colors,
       )}
     >

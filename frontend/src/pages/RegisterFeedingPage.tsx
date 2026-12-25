@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { AnimalPicture } from "@/components/animals/AnimalPicture";
 import { NoAnimals } from "@/components/animals/NoAnimals";
 import { BackLink } from "@/components/BackLink";
@@ -21,7 +22,7 @@ export function RegisterFeedingPage() {
   return (
     <>
       <BackLink to="/">{t.nav.home}</BackLink>
-      <h1 className="mb-5 text-3xl">{t.feedingForm.title}</h1>
+      <PageTitle className="mb-5">{t.feedingForm.title}</PageTitle>
       <QueryGate query={animals} errorText={t.animals.loadFailed}>
         {(list) => (list.length === 0 ? <NoAnimals /> : <ChooseAnimalAndDay animals={list} />)}
       </QueryGate>

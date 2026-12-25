@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using PetFeeder.Api.Domain;
 using PetFeeder.Api.Domain.Feeding;
 using PetFeeder.Api.Services;
 
@@ -35,7 +36,12 @@ public record SaveFeedingMomentDto(
         new(Days.ToWeekdays(), Time!.Value, new Portion(FoodType, Amount!.Value, Unit!.Value), Notes, AssignedUserId);
 }
 
-public record SaveScheduleDto([Required] IReadOnlyList<SaveFeedingMomentDto> Moments);
+public record SaveScheduleDto([Required] IReadOnlyList<SaveFeedingMomentDto?> Moments)
+{
+    public IReadOnlyList<FeedingMomentDetails> ToDetails() => Moments
+        .Select(m => m?.ToDetails() ?? throw new DomainRuleException("A feeding moment is missing."))
+        .ToList();
+}
 
 [ApiController]
 public class SchedulesController(ScheduleService schedules) : ControllerBase
@@ -53,8 +59,7 @@ public class SchedulesController(ScheduleService schedules) : ControllerBase
     public async Task<ScheduleDto> Replace(
         Guid animalId, SaveScheduleDto dto, CancellationToken cancellationToken)
     {
-        var moments = dto.Moments.Select(m => m.ToDetails()).ToList();
         return ScheduleDto.From(
-            await schedules.ReplaceAsync(User.ToCaller(), animalId, moments, cancellationToken));
+            await schedules.ReplaceAsync(User.ToCaller(), animalId, dto.ToDetails(), cancellationToken));
     }
 }

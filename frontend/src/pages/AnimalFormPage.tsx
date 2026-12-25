@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { AnimalForm } from "@/components/animals/AnimalForm";
 import { BackLink } from "@/components/BackLink";
 import { QueryGate } from "@/components/QueryGate";
@@ -19,7 +20,7 @@ function AddAnimal() {
   return (
     <>
       <BackLink to="/animals">{t.animals.back}</BackLink>
-      <h1 className="mb-5 text-3xl">{t.animalForm.addTitle}</h1>
+      <PageTitle className="mb-5">{t.animalForm.addTitle}</PageTitle>
       <FormWithSpecies />
     </>
   );
@@ -34,7 +35,7 @@ function EditAnimal({ id }: { id: string }) {
     return (
       <>
         <BackLink to="/animals">{t.animals.back}</BackLink>
-        <h1 className="text-2xl">{t.animals.notFound}</h1>
+        <PageTitle className="text-2xl">{t.animals.notFound}</PageTitle>
       </>
     );
   }
@@ -44,7 +45,7 @@ function EditAnimal({ id }: { id: string }) {
       {(animal) => (
         <>
           <BackLink to={`/animals/${id}`}>{animal.name}</BackLink>
-          <h1 className="mb-5 text-3xl break-words">{t.animalForm.editTitle(animal.name)}</h1>
+          <PageTitle className="mb-5">{t.animalForm.editTitle(animal.name)}</PageTitle>
           <FormWithSpecies animal={animal} />
         </>
       )}

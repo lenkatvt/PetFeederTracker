@@ -16,6 +16,7 @@ public record AnimalDetails(
 /// <summary>An animal is private to its owner, unless it is shared with one group.</summary>
 public class Animal
 {
+    public static readonly DateOnly EarliestBirthDate = new(1900, 1, 1);
     public const int NameMaxLength = 50;
     public const int ShortTextMaxLength = 100;
     public const int NotesMaxLength = 1000;
@@ -53,6 +54,9 @@ public class Animal
         var name = Guard.RequiredText(details.Name, NameMaxLength, "The name");
         var speciesCode = Guard.RequiredText(details.SpeciesCode, ShortTextMaxLength, "The species");
         if (details.BirthDate > today) throw new DomainRuleException("The birth date cannot be in the future.");
+        // Older than any animal, so a year like 0020 is a typing mistake.
+        if (details.BirthDate < EarliestBirthDate)
+            throw new DomainRuleException("The birth date is too long ago.");
         if (!Enum.IsDefined(details.Sex)) throw new DomainRuleException("The sex is unknown.");
         var colors = Guard.OptionalText(details.Colors, ShortTextMaxLength, "The colors");
         var breed = Guard.OptionalText(details.Breed, ShortTextMaxLength, "The breed");

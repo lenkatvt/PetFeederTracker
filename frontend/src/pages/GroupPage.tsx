@@ -1,5 +1,6 @@
 import { LogOut, Trash2 } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { AnimalList } from "@/components/animals/AnimalList";
 import { BackLink } from "@/components/BackLink";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -27,7 +28,7 @@ export function GroupPage() {
           return group ? (
             <GroupDetails key={group.id} group={group} />
           ) : (
-            <h1 className="text-2xl">{t.groups.notFound}</h1>
+            <PageTitle className="text-2xl">{t.groups.notFound}</PageTitle>
           );
         }}
       </QueryGate>
@@ -41,7 +42,7 @@ function GroupDetails({ group }: { group: Group }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-3xl break-words">{group.name}</h1>
+      <PageTitle>{group.name}</PageTitle>
       {group.canInvite && <InvitationCard group={group} />}
       <MemberList group={group} />
       <SharedAnimals groupId={group.id} />

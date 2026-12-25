@@ -67,7 +67,8 @@ export const animalFormSchema = z
     speciesCode: z.string().min(1),
     birthDate: z
       .string()
-      .refine((date) => date <= todayAsInput())
+      // The API also refuses what is older than any animal, like the year 0020.
+      .refine((date) => !date || (date <= todayAsInput() && date >= "1900-01-01"))
       .transform((date) => date || null),
     sex: sexSchema,
     weight: z

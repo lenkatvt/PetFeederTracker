@@ -35,9 +35,11 @@ describe("starting the app", () => {
     expect(await screen.findByText("offline")).toBeInTheDocument();
     expect(onlineManager.isOnline()).toBe(false);
 
-    act(() => void window.dispatchEvent(new Event("online")));
-
-    expect(await screen.findByText("authenticated")).toBeInTheDocument();
+    // The app starts to listen just after it shows that it is offline.
+    await waitFor(() => {
+      act(() => void window.dispatchEvent(new Event("online")));
+      expect(screen.getByText("authenticated")).toBeInTheDocument();
+    });
     expect(onlineManager.isOnline()).toBe(true);
   });
 

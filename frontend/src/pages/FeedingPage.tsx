@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { AnimalPicture } from "@/components/animals/AnimalPicture";
 import { NoAnimals } from "@/components/animals/NoAnimals";
 import { StatusBadge } from "@/components/feeding/StatusBadge";
@@ -21,7 +22,7 @@ export function FeedingPage() {
 
   return (
     <>
-      <h1 className="mb-5 text-3xl">{t.schedule.title}</h1>
+      <PageTitle className="mb-5">{t.schedule.title}</PageTitle>
       <QueryGate query={animals} errorText={t.animals.loadFailed}>
         {(animalList) =>
           animalList.length === 0 ? (
@@ -94,11 +95,11 @@ function WeekSchedule({ animals, schedules }: SchedulesProps) {
             key={option}
             type="button"
             aria-pressed={option === day}
-            aria-label={formatDay(option, t.locale, "long")}
             onClick={() => setDay(option)}
             className="min-h-12 rounded-xl font-bold hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             {formatDay(option, t.locale, "short")}
+            <span className="sr-only">, {formatDay(option, t.locale, "long")}</span>
           </button>
         ))}
       </div>

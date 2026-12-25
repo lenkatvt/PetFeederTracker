@@ -1,5 +1,6 @@
 import { ChevronRight, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { GroupNameForm } from "@/components/groups/GroupNameForm";
 import { PersonPicture } from "@/components/PersonPicture";
 import { QueryGate } from "@/components/QueryGate";
@@ -16,7 +17,7 @@ export function ConnectionsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-3xl">{t.groups.title}</h1>
+      <PageTitle>{t.groups.title}</PageTitle>
       <QueryGate query={useGroups()} errorText={t.groups.loadFailed}>
         {(groups) => (
           <>

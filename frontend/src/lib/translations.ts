@@ -98,7 +98,7 @@ const nl = {
     invalid: {
       name: "Vul een naam in van 1 tot 50 tekens.",
       speciesCode: "Kies een diersoort.",
-      birthDate: "Kies een datum die niet in de toekomst ligt.",
+      birthDate: "Kies een datum vanaf 1900 die niet in de toekomst ligt.",
       weight: "Vul een getal in, bijvoorbeeld 4,2. Of laat het leeg.",
       shortText: "Gebruik hoogstens 100 tekens.",
       longText: "Gebruik hoogstens 1000 tekens.",
@@ -468,7 +468,7 @@ const en: Translations = {
     invalid: {
       name: "Enter a name of 1 to 50 characters.",
       speciesCode: "Choose a species.",
-      birthDate: "Choose a date that is not in the future.",
+      birthDate: "Choose a date from 1900 on that is not in the future.",
       weight: "Enter a number, for example 4.2. Or leave it empty.",
       shortText: "Use at most 100 characters.",
       longText: "Use at most 1000 characters.",

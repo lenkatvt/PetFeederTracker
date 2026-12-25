@@ -5,6 +5,7 @@ import { useAnimals } from "@/hooks/useAnimals";
 import { useGroups } from "@/hooks/useGroups";
 import { useSendOutbox } from "@/hooks/useOutbox";
 import { useDevice } from "@/hooks/useReminders";
+import { usePageFocus } from "@/hooks/usePageFocus";
 import { useSchedules } from "@/hooks/useSchedules";
 import { useTranslations } from "@/hooks/useTranslations";
 
@@ -12,6 +13,7 @@ import { useTranslations } from "@/hooks/useTranslations";
 export function AppLayout() {
   const t = useTranslations();
   // On every page, so reminders always go to whoever is logged in on this device.
+  const main = usePageFocus();
   useDevice();
   useSendOutbox();
   // Loaded on every page, so they are on this device before the internet is gone.
@@ -40,9 +42,9 @@ export function AppLayout() {
           <span className="font-heading text-lg leading-tight font-semibold">{t.appName}</span>
         </div>
         <nav aria-label={t.nav.label}>
-          <ul className="flex md:flex-col md:gap-1">
+          <ul className="flex flex-wrap md:flex-col md:gap-1">
             {items.map(({ to, label, Icon }) => (
-              <li key={to} className="min-w-0 flex-1">
+              <li key={to} className="min-w-fit flex-1">
                 <NavLink
                   to={to}
                   className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-xs text-muted-foreground max-[359px]:text-[11px] aria-[current=page]:font-bold aria-[current=page]:text-primary md:min-h-12 md:flex-row md:justify-start md:gap-3 md:px-4 md:text-base md:aria-[current=page]:bg-secondary md:aria-[current=page]:text-secondary-foreground"
@@ -55,7 +57,13 @@ export function AppLayout() {
           </ul>
         </nav>
       </header>
-      <main id="content" tabIndex={-1} className="flex-1 p-4 pb-28 outline-none md:p-8">
+      <main
+        ref={main}
+        id="content"
+        tabIndex={-1}
+        aria-labelledby="page-title"
+        className="flex-1 p-4 pb-36 outline-none md:p-8"
+      >
         <div className="mx-auto max-w-2xl">
           <OfflineNotice />
           <Outlet />

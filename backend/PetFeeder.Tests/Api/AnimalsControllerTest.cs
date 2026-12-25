@@ -61,6 +61,7 @@ public class AnimalsControllerTest(PetFeederApi api) : IClassFixture<PetFeederAp
     public static TheoryData<object> Invalid =>
     [
         Max(name: ""), Max(name: new string('a', 51)), Max(species: "dragon"), Max(birthDate: "2999-01-01"),
+        Max(birthDate: "0020-05-01"),
         Max(weightGrams: 0), new { name = "Max", speciesCode = "dog" }
     ];
 

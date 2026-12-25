@@ -15,7 +15,7 @@ export function ChoiceField({ legend, options, field }: ChoiceFieldProps) {
         {options.map(({ value, label }) => (
           <label
             key={value}
-            className="flex min-h-12 flex-1 cursor-pointer items-center gap-2 rounded-2xl border border-field px-4 whitespace-nowrap has-checked:border-primary has-checked:bg-secondary has-checked:font-bold has-checked:text-secondary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+            className="flex min-h-12 max-w-full flex-auto cursor-pointer items-center gap-2 rounded-2xl border border-field px-4 has-checked:border-primary has-checked:bg-secondary has-checked:font-bold has-checked:text-secondary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
           >
             <input
               type="radio"

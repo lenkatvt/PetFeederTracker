@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router";
+import { PageTitle } from "@/components/PageTitle";
 import { BackLink } from "@/components/BackLink";
 import { QueryGate } from "@/components/QueryGate";
 import { ScheduleForm } from "@/components/schedule/ScheduleForm";
@@ -22,7 +23,7 @@ export function SchedulePage() {
     return (
       <>
         <BackLink to="/animals">{t.animals.back}</BackLink>
-        <h1 className="text-2xl">{t.animals.notFound}</h1>
+        <PageTitle className="text-2xl">{t.animals.notFound}</PageTitle>
       </>
     );
   }
@@ -32,7 +33,7 @@ export function SchedulePage() {
       {({ name, groupId }) => (
         <>
           <BackLink to={`/animals/${id}`}>{name}</BackLink>
-          <h1 className="mb-5 text-3xl break-words">{t.scheduleForm.title(name)}</h1>
+          <PageTitle className="mb-5">{t.scheduleForm.title(name)}</PageTitle>
           <QueryGate query={schedule} loadedSince={openedAt} errorText={t.schedule.loadFailed}>
             {(loaded) => (
               <QueryGate query={groups} errorText={t.groups.loadFailed}>
