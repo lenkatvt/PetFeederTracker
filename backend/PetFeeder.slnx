@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PetFeeder.Api/PetFeeder.Api.csproj" />
+  <Project Path="PetFeeder.Tests/PetFeeder.Tests.csproj" />
+</Solution>

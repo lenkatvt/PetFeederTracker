@@ -1,0 +1,15 @@
+# Woordenlijst
+
+De code is Engels, de app is Nederlands of Engels.
+
+| Term | In de app | Betekenis |
+|---|---|---|
+| UserProfile | Profiel | Iemand die de app gebruikt. Loginnaam en wachtwoord staan bij Keycloak. |
+| Group | Groep | Mensen die samen voor dieren zorgen. Heeft altijd minstens één eigenaar. |
+| GroupRole | Rol | Owner (Eigenaar), Manager (Beheerder) of Member (Lid). |
+| Animal | Dier | Privé voor de eigenaar, of gedeeld met één groep. |
+| WeightMeasurement | Gewicht | Eén gewicht per dier per dag. |
+| FeedingSchedule | Voedingsschema | Eén versie van het schema. Een wijziging start een nieuwe versie. |
+| FeedingMoment | Voedingsmoment | Een gepland moment: dagen, tijd en portie. |
+| Portion | Portie | Voer, hoeveelheid en eenheid samen. |
+| FeedingRecord | Registratie | Voer dat een dier echt kreeg: een Meal (maaltijd) of Snack (tussendoortje). |

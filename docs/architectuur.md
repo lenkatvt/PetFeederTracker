@@ -1,0 +1,211 @@
+# Architectuur (fase 2)
+
+Status: goedgekeurd.
+
+## 1. Overzicht
+
+```
+Browser (React-PWA)
+   └── één adres (reverse proxy; lokaal de Vite-proxy)
+         ├── /      frontend (statische bestanden)
+         ├── /api   ASP.NET Core API ── SQLite, foto's, JSON per diersoort
+         └── /auth  Keycloak
+```
+
+- Eén API en één database. Geen microservices en geen RabbitMQ: één klein team en weinig gebruikers.
+- De frontend toont en verzamelt; de backend beslist (rechten, status, dubbel voederen).
+- Lokaal draait Keycloak nu op `http://localhost:8190`, zonder `/auth`. Dat pad komt er bij Docker Compose.
+
+## 2. Mappenstructuur
+
+```
+PetFeederTracker/
+├── backend/
+│   ├── PetFeeder.Api/
+│   │   ├── Controllers/      HTTP in en uit, DTO's
+│   │   ├── Services/         één methode per use case, transacties
+│   │   ├── Domain/           entiteiten, regels, statusberekening, repository-interfaces
+│   │   ├── Infrastructure/   EF Core, repositories, push, foto's, inlezen van JSON
+│   │   └── Content/species/  één JSON-bestand per diersoort
+│   └── PetFeeder.Tests/      unit-, integratie- en architectuurtests
+├── frontend/src/             pages, components, hooks, services, model, lib
+├── infrastructure/           docker-compose, Keycloak-realm, reverse proxy
+└── docs/                     deze documentatie, adr/, GLOSSARY.md
+```
+
+Eén backendproject met mappen in plaats van vier projecten. Een architectuurtest bewaakt dat `Domain` niets weet van EF Core of ASP.NET.
+
+## 3. Databasemodel
+
+```mermaid
+erDiagram
+    UserProfile ||--o{ GroupMembership : heeft
+    Group ||--o{ GroupMembership : heeft
+    Group ||--o{ GroupInvitation : heeft
+    UserProfile ||--o{ Animal : bezit
+    Group |o--o{ Animal : deelt
+    Animal ||--o{ WeightMeasurement : heeft
+    Animal ||--o{ FeedingSchedule : heeft
+    FeedingSchedule ||--|{ FeedingMoment : bevat
+    Animal ||--o{ Feeding : kreeg
+    FeedingMoment |o--o{ Feeding : vervult
+    UserProfile |o--o{ Feeding : registreerde
+    UserProfile ||--o{ ReminderSetting : kiest
+    Animal ||--o{ ReminderSetting : heeft
+    UserProfile ||--o{ PushSubscription : heeft
+```
+
+| Tabel | Belangrijkste velden |
+|---|---|
+| UserProfile | Id, IdentitySubject (id uit het token), DisplayName, PhotoId, Language, Theme, TimeZone |
+| Group | Id, Name, TimeZone |
+| GroupMembership | GroupId, UserId, Role (Owner, Manager, Member) |
+| GroupInvitation | GroupId, TokenHash, Role, ExpiresAt, RevokedAt |
+| Animal | Id, OwnerId, GroupId (leeg = privé), Name, SpeciesCode, BirthDate, Sex, Colors, Breed, Notes, MedicalNotes, PhotoId |
+| WeightMeasurement | AnimalId, MeasuredOn, Grams |
+| FeedingSchedule | AnimalId, ValidFrom, ValidUntil |
+| FeedingMoment | ScheduleId, DaysOfWeek, TimeOfDay, FoodType, Amount, Unit, Notes, AssignedUserId (optioneel) |
+| Feeding | Id (gemaakt door de app), AnimalId, FeedingMomentId, PlannedDate, Kind (Meal, Snack), FedByUserId, FedAt, RegisteredAt, Amount, Unit, FoodType, Notes, DeletedAt |
+| ReminderSetting | UserId, AnimalId, Enabled, MinutesBefore, OverdueAfterMinutes |
+| PushSubscription | UserId, Endpoint, sleutels |
+
+Bewuste keuzes:
+
+- **Een gewijzigd schema krijgt een nieuwe versie.** Anders verandert de geschiedenis van vorige week mee.
+- **Gewicht is een lijst metingen.** Een grafiek kan later zonder migratie; het profiel toont de laatste meting.
+- **We bewaren geen e-mailadres.** Dat staat in Keycloak en we hebben het niet nodig.
+- **Tijdstippen staan in UTC**, geplande tijden in de tijdzone van de groep of eigenaar. Zo klopt het ook bij de zomertijd.
+- **SQLite** draait in WAL-modus met één API-instantie. Sorteren en optellen van `decimal` doen we in C#, omdat SQLite dat type niet echt kent.
+
+## 4. Statusberekening
+
+Per gepland moment telt de backend alle gekoppelde maaltijden op. Snacks tellen niet mee.
+
+| Status van een moment | Voorwaarde |
+|---|---|
+| Voltooid | minstens 90% van de geplande hoeveelheid gegeven |
+| Gedeeltelijk | meer dan 0, minder dan 90% |
+| Achterstallig | niets gegeven en de tijd is voorbij |
+| Binnenkort | niets gegeven, gepland binnen 60 minuten |
+| Nog te voederen | niets gegeven, later vandaag |
+
+De dag is voltooid als alle momenten van die dag voltooid zijn. 90% en 60 minuten zijn instellingen, geen vaste waarden in de code.
+
+**Dubbel voederen:** is het moment al voltooid of gaf iemand minder dan 60 minuten geleden eten, dan antwoordt de API met `409` en wie dat was. De gebruiker kan bevestigen en alsnog registreren.
+
+## 5. API-endpoints
+
+| Methode en pad | Doel |
+|---|---|
+| `GET, PUT, DELETE /api/me` | Profiel en voorkeuren, account verwijderen |
+| `GET /api/me/export` | Eigen gegevens als JSON |
+| `GET /api/dashboard` | Alles voor de homepagina in één keer |
+| `GET, POST /api/animals` | Mijn zichtbare dieren, toevoegen |
+| `GET, PUT, DELETE /api/animals/{id}` | Profiel van een dier |
+| `PUT, GET /api/animals/{id}/photo` | Foto, alleen voor wie het dier mag zien |
+| `PUT /api/animals/{id}/group` | Delen met een groep of weer privé maken |
+| `GET, PUT /api/animals/{id}/schedule` | Voedingsschema |
+| `GET, POST /api/animals/{id}/feedings` | Geschiedenis (per pagina), registreren |
+| `DELETE /api/feedings/{id}` | Ongedaan maken |
+| `GET, PUT /api/animals/{id}/reminder` | Mijn reminder voor dit dier |
+| `GET, POST /api/groups` | Mijn groepen, aanmaken |
+| `GET, PUT, DELETE /api/groups/{id}` | Groep beheren |
+| `PUT, DELETE /api/groups/{id}/members/{userId}` | Rol wijzigen, verwijderen of zelf vertrekken |
+| `POST /api/groups/{id}/invitations` | Uitnodigingslink maken |
+| `POST /api/invitations/accept` | Uitnodiging aannemen |
+| `GET /api/species`, `GET /api/species/{code}` | Diersoorten en hun informatie |
+| `POST, DELETE /api/push-subscriptions` | Pushmeldingen aan of uit op dit toestel |
+
+Fouten komen terug als `ProblemDetails`.
+
+## 6. Login en rechten
+
+- Login via Keycloak met Authorization Code en PKCE. Tokens staan alleen in het geheugen van de browser.
+- De API controleert handtekening, uitgever en audience (`petfeeder-api`) van elk token.
+- De API kent alleen "een uitgever" en "een audience" uit de configuratie; de frontend gebruikt Keycloak op één plaats. Overstappen op een andere loginprovider blijft dus klein werk.
+- De **weergavenaam** wijzig je in onze app. Het **wachtwoord** wijzig je op de pagina van Keycloak. De API heeft zo geen beheerdersrechten op Keycloak nodig.
+- Rollen per groep staan in onze database, niet in Keycloak.
+
+| Actie | Lid | Beheerder | Eigenaar |
+|---|---|---|---|
+| Dieren en geschiedenis bekijken | ja | ja | ja |
+| Voeding registreren, eigen registratie ongedaan maken | ja | ja | ja |
+| Dieren en schema's aanpassen, andermans registratie verbeteren | nee | ja | ja |
+| Leden uitnodigen | nee | ja, als lid | ja |
+| Rollen wijzigen, groep verwijderen | nee | nee | ja |
+
+Een privédier is alleen zichtbaar voor de eigenaar. Alleen de eigenaar van een dier deelt of verwijdert het. Wat je niet mag zien geeft `404`, wat je wel ziet maar niet mag doen `403`.
+
+Bij het verwijderen van een account verdwijnen de privédieren. Registraties in groepen blijven staan als "verwijderde gebruiker". Wie eigenaar is van een groep of een gedeeld dier, draagt die eerst over of verwijdert die.
+
+## 7. Informatie per diersoort (JSON)
+
+```json
+{
+  "code": "tortoise",
+  "icon": "tortoise",
+  "lastReviewed": "2027-01-10",
+  "name": { "nl": "Schildpad", "en": "Tortoise" },
+  "sections": {
+    "feeding": [
+      { "text": { "nl": "...", "en": "..." }, "sourceIds": ["bron-1"] }
+    ],
+    "avoid": [], "attention": [], "care": [], "general": []
+  },
+  "sources": [{ "id": "bron-1", "title": "...", "url": "https://...", "publisher": "..." }]
+}
+```
+
+- De API leest en controleert alle bestanden bij het opstarten. Een ontbrekende vertaling of bron stopt het opstarten met een duidelijke fout.
+- Een nieuwe diersoort is een nieuw bestand en een icoon. Geen databasewijziging.
+- Elke uitspraak verwijst naar een bron. De teksten schrijf ik pas na bronnenonderzoek, en jij leest ze na.
+- De frontend vraagt alleen informatie op voor soorten die de gebruiker heeft.
+
+"Schildpad" is te ruim: land- en waterschildpadden eten heel anders. Voorstel: twee soorten.
+
+## 8. Offline
+
+1. De service worker bewaart de app zelf; eerder geladen gegevens staan in IndexedDB.
+2. Een registratie zonder internet krijgt een eigen id en komt in een wachtrij, zichtbaar als "wacht op synchronisatie".
+3. Zodra er internet en een geldige login is, wordt de wachtrij verstuurd. Hetzelfde id twee keer versturen maakt geen dubbele registratie.
+4. Voederden twee mensen offline hetzelfde dier, dan blijven beide registraties staan, want beide zijn echt gebeurd. De groep krijgt een waarschuwing.
+5. Uitloggen wist de lokale gegevens. Staan er nog registraties in de wachtrij, dan waarschuwt de app eerst.
+
+Alleen registreren werkt offline. Dieren en schema's aanpassen kan enkel online.
+
+## 9. Reminders
+
+Een achtergrondtaak in de API kijkt elke minuut welke reminders nodig zijn en verstuurt Web Push. Is het dier intussen gevoederd, dan vervalt de reminder. Dit vraagt een server die altijd aanstaat, en op iPhone een geïnstalleerde app (iOS 16.4 of nieuwer).
+
+## 10. Extra's in dit voorstel
+
+| Extra | Wanneer |
+|---|---|
+| Voederen met één tik, met "Ongedaan maken" | Eerste versie |
+| Snacks apart registreren | Eerste versie |
+| Waarschuwing bij dubbel voederen | Eerste versie |
+| Uitnodigen via link | Bij groepen |
+| Voederbeurt aan iemand toewijzen ("Femke didn't feed ekko yet") | Bij groepen |
+| "Friends" toont de mensen uit je groepen, zonder vriendschapsverzoeken | Bij groepen |
+| Locatiegegevens uit foto's verwijderen | Eerste versie |
+
+## 11. Hosting (keuze in fase 6)
+
+| Optie | Werkt als jouw pc uit is | Keycloak past | Opmerking |
+|---|---|---|---|
+| Je eigen pc | nee | ja | Goed om te testen |
+| Oude laptop, mini-pc of Raspberry Pi die aan blijft | ja | ja, vanaf 4 GB | Geen abonnement, wel stroom |
+| Oracle Always Free | ja | ja | Niet gegarandeerd: vaak vol, inactieve servers kunnen worden teruggenomen |
+| Google Cloud e2-micro | ja | nee, 1 GB geheugen | Alleen in de VS; andere login nodig |
+
+Tailscale Funnel kan bij de eerste drie een gratis HTTPS-adres geven, zonder domeinnaam.
+Moet Keycloak weg, dan is het gratis plan van Auth0 de eerste vervanger.
+
+In elke optie hoort een dagelijkse back-up van de SQLite-database, de foto's en de Keycloak-gegevens.
+
+## 12. Vast te leggen beslissingen (ADR)
+
+1. SQLite met één API-instantie.
+2. Keycloak voor login, groepsrollen in onze database.
+3. Offline registraties: beide bewaren in plaats van de laatste laten winnen.
+4. PWA met Web Push vanuit de eigen API.

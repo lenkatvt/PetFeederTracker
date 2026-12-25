@@ -1,0 +1,82 @@
+# Animal Feeding Tracker
+
+Zie wie welk dier al eten gaf, en wat er nog moet gebeuren.
+
+Klaar: projectstructuur, database, inloggen en profielinstellingen. Dieren, schema's en registraties volgen.
+
+- [Architectuur](docs/architectuur.md), [huisstijl](docs/design/huisstijl.md), [beslissingen](docs/adr) en [woordenlijst](GLOSSARY.md)
+- `backend/`: ASP.NET Core API met SQLite. `frontend/`: React. `infrastructure/`: lokale Docker-opstelling.
+
+## Lokaal starten
+
+Nodig: Docker Desktop, Node.js 24 en pnpm. De [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) is handig, maar niet verplicht.
+
+De commando's zijn voor PowerShell, telkens vanuit de hoofdmap van het project.
+
+**1. Instellingen.** Eén keer kopiëren, daarna in `infrastructure/.env` een eigen wachtwoord voor de Keycloak-beheerder kiezen:
+
+```powershell
+Copy-Item infrastructure/.env.example infrastructure/.env
+```
+
+**2. Loginserver (Keycloak)**
+
+Heb je al een container `petfeeder-keycloak`, start dan die:
+
+```powershell
+docker start petfeeder-keycloak
+```
+
+Anders maak je er een:
+
+```powershell
+docker compose -f infrastructure/docker-compose.yml up -d keycloak
+```
+
+Die tweede manier maakt ook de lokale testgebruiker `bob` uit `infrastructure/keycloak/petfeeder-realm.json`. Gebruik dat bestand nooit voor een server op het internet.
+
+**3. API**, op http://localhost:5080. In Docker, zonder .NET te installeren:
+
+```powershell
+docker compose -f infrastructure/docker-compose.yml up api
+```
+
+Of met de .NET SDK:
+
+```powershell
+dotnet run --project backend/PetFeeder.Api
+```
+
+Beide manieren hebben een eigen database, dus je profiel verschilt.
+
+**4. App**, op http://localhost:5173:
+
+```powershell
+pnpm --dir frontend install
+```
+
+```powershell
+pnpm --dir frontend dev
+```
+
+## Testen
+
+```powershell
+dotnet test backend
+```
+
+```powershell
+pnpm --dir frontend test
+```
+
+Mutatietests van de bedrijfsregels (minstens 80%, vanuit `backend/PetFeeder.Tests`): `dotnet tool restore`, daarna `dotnet stryker`.
+
+## Database wijzigen
+
+Pas de entiteiten aan en maak daarna een migratie, vanuit `backend`:
+
+```powershell
+dotnet ef migrations add NaamVanDeWijziging -p PetFeeder.Api -o Infrastructure/Persistence/Migrations
+```
+
+De API past nieuwe migraties toe wanneer ze start.

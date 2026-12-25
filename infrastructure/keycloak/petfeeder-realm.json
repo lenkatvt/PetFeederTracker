@@ -1,0 +1,53 @@
+{
+  "realm": "petfeeder",
+  "enabled": true,
+  "displayName": "Animal Feeding Tracker",
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "rememberMe": true,
+  "bruteForceProtected": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["nl", "en"],
+  "defaultLocale": "nl",
+  "passwordPolicy": "length(8) and notUsername",
+  "clients": [
+    {
+      "clientId": "petfeeder-frontend",
+      "name": "Animal Feeding Tracker",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "petfeeder-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "petfeeder-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "bob",
+      "firstName": "Bob",
+      "lastName": "Test",
+      "email": "bob@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "bob-only-local", "temporary": false }]
+    }
+  ]
+}

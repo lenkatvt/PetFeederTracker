@@ -1,0 +1,44 @@
+# For development on your own computer only. See ../README.md.
+name: petfeeder
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?Copy .env.example to .env first}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Copy .env.example to .env first}
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8190}:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./keycloak:/opt/keycloak/data/import:ro
+
+  # The API without a .NET installation on your computer.
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /src
+    command: dotnet run --project PetFeeder.Api --no-launch-profile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ArtifactsPath: /artifacts
+      ConnectionStrings__Database: Data Source=/data/petfeeder.db
+      Auth__Issuer: http://localhost:${KEYCLOAK_PORT:-8190}/realms/petfeeder
+      # Inside the container, "localhost" is the container itself.
+      Auth__MetadataAddress: http://host.docker.internal:${KEYCLOAK_PORT:-8190}/realms/petfeeder/.well-known/openid-configuration
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${API_PORT:-5080}:8080"
+    volumes:
+      - ../backend:/src
+      - api-data:/data
+      - api-build:/artifacts
+      - nuget:/root/.nuget
+
+volumes:
+  keycloak-data:
+  api-data:
+  api-build:
+  nuget:

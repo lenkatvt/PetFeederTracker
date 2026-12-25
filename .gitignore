@@ -1,0 +1,25 @@
+# Secrets and local data
+.env
+*.local
+*.db
+*.db-shm
+*.db-wal
+
+# .NET
+bin/
+obj/
+TestResults/
+StrykerOutput/
+
+# Frontend
+node_modules/
+dist/
+coverage/
+.tmp/
+
+# Editors and OS
+.idea/
+.vs/
+.vscode/
+*.user
+.DS_Store

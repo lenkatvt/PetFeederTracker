@@ -1,0 +1,13 @@
+# Copy an access token from the browser: DevTools > Network > a call to /api/me > Authorization header.
+@token = paste-a-token-here
+
+### My profile
+GET http://localhost:5080/api/me
+Authorization: Bearer {{token}}
+
+### Change my preferences
+PUT http://localhost:5080/api/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "displayName": "Bob", "language": "Dutch", "theme": "Dark", "timeZone": "Europe/Brussels" }

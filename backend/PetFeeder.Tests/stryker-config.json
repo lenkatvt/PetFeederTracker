@@ -1,0 +1,8 @@
+{
+  "stryker-config": {
+    "project": "PetFeeder.Api.csproj",
+    "mutate": ["Domain/**/*.cs"],
+    "reporters": ["cleartext", "html"],
+    "thresholds": { "high": 90, "low": 80, "break": 80 }
+  }
+}
