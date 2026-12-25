@@ -6,6 +6,7 @@ import { PhotoButtons } from "@/components/animals/PhotoButtons";
 import { FeedingHistory } from "@/components/feeding/FeedingHistory";
 import { TodayCards } from "@/components/feeding/TodayCards";
 import { ShareAnimalCard } from "@/components/groups/ShareAnimalCard";
+import { AnimalReminderCard } from "@/components/reminders/AnimalReminderCard";
 import { AnimalSchedule } from "@/components/schedule/AnimalSchedule";
 import { BackLink } from "@/components/BackLink";
 import { QueryGate } from "@/components/QueryGate";
@@ -70,6 +71,7 @@ function AnimalProfile({ animal }: { animal: Animal }) {
       )}
       <AnimalToday animal={animal} />
       <AnimalSchedule animal={animal} />
+      <AnimalReminderCard animal={animal} />
       <Details animal={animal} />
       <FeedingHistory animal={animal} />
       {/* Only the owner may delete an animal, and share it. */}

@@ -4,10 +4,12 @@ using PetFeeder.Api.Controllers;
 using PetFeeder.Api.Domain.Animals;
 using PetFeeder.Api.Domain.Feeding;
 using PetFeeder.Api.Domain.Groups;
+using PetFeeder.Api.Domain.Reminders;
 using PetFeeder.Api.Domain.Users;
 using PetFeeder.Api.Infrastructure.Content;
 using PetFeeder.Api.Infrastructure.Persistence;
 using PetFeeder.Api.Infrastructure.Photos;
+using PetFeeder.Api.Infrastructure.Push;
 using PetFeeder.Api.Infrastructure.Security;
 using PetFeeder.Api.Services;
 
@@ -26,6 +28,7 @@ builder.Services.AddScoped<IAnimalRepository, AnimalRepository>();
 builder.Services.AddScoped<IGroupRepository, GroupRepository>();
 builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
 builder.Services.AddScoped<IFeedingRepository, FeedingRepository>();
+builder.Services.AddScoped<IReminderRepository, ReminderRepository>();
 builder.Services.AddSingleton(new FeedingRules(
     builder.Configuration.GetValue("Feeding:CompletedPercent", 90),
     builder.Configuration.GetValue("Feeding:SoonMinutes", 60),
@@ -34,12 +37,24 @@ builder.Services.AddSingleton<ISpeciesCatalog>(JsonSpeciesCatalog.Load(
     Path.Combine(builder.Environment.ContentRootPath, "Content", "species")));
 builder.Services.AddSingleton<IPhotoStore>(new FilePhotoStore(Path.Combine(
     builder.Environment.ContentRootPath, builder.Configuration["Photos:Directory"] ?? "photos")));
+builder.Services.AddSingleton(_ => PushKeys.LoadOrCreate(Path.Combine(
+    builder.Environment.ContentRootPath, builder.Configuration["Push:KeyFile"] ?? "push-keys.json")));
+builder.Services.AddSingleton(new PushOptions(
+    builder.Configuration["Push:Subject"] ?? "mailto:admin@example.com",
+    builder.Configuration.GetSection("Push:Hosts").Get<string[]>() ?? []));
+builder.Services.AddSingleton<IPushSender>(services => new WebPushSender(
+    services.GetRequiredService<PushKeys>(), services.GetRequiredService<PushOptions>(),
+    services.GetRequiredService<ILogger<WebPushSender>>()));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<AnimalService>();
 builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<ScheduleService>();
+builder.Services.AddScoped<FeedingDayReader>();
 builder.Services.AddScoped<FeedingService>();
+builder.Services.AddScoped<ReminderService>();
+builder.Services.AddScoped<DueReminderService>();
+builder.Services.AddHostedService<ReminderClock>();
 
 var app = builder.Build();
 

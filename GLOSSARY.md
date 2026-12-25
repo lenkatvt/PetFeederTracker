@@ -9,6 +9,8 @@ De code is Engels, de app is Nederlands of Engels.
 | GroupRole | Rol | Owner (Eigenaar), Manager (Beheerder) of Member (Lid). |
 | GroupInvitation | Uitnodigingslink | Wie de link heeft, kan 7 dagen lang lid worden. |
 | Assigned | Aan de beurt | Wie een voedingsmoment geeft, als dat is afgesproken. |
+| Reminder | Herinnering | Melding vooraf, of als er nog niet genoeg gegeven is. |
+| Push subscription | Toestel met meldingen | Het geheime adres waarop een browser meldingen ontvangt. |
 | Animal | Dier | Privé voor de eigenaar, of gedeeld met één groep. |
 | Species | Diersoort | Komt uit een JSON-bestand, niet uit de database. |
 | VisibleAnimal | | Een dier samen met wat één gebruiker ermee mag doen. |

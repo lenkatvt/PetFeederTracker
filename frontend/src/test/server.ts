@@ -104,6 +104,9 @@ export const server = setupServer(
   http.get("/api/animals", () => HttpResponse.json([max])),
   http.get("/api/animals/max", () => HttpResponse.json(max)),
   http.get("/api/animals/max/schedule", () => HttpResponse.json(maxSchedule)),
+  http.get("/api/animals/max/reminder", () =>
+    HttpResponse.json({ minutesBefore: 15, overdueAfterMinutes: 30 }),
+  ),
   http.get("/api/feeding-days", () => HttpResponse.json([maxToday])),
   http.get("/api/feedings/recent", () => HttpResponse.json([mealOfNancy])),
   http.get("/api/animals/max/feedings", () =>

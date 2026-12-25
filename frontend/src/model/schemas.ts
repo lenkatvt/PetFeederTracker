@@ -273,3 +273,12 @@ export interface FeedingRequest extends Omit<
   fedAt: string;
   confirmed?: boolean;
 }
+
+/** In minutes. Null means no message. */
+export const reminderSchema = z.object({
+  minutesBefore: z.number().nullable(),
+  overdueAfterMinutes: z.number().nullable(),
+});
+export type Reminder = z.infer<typeof reminderSchema>;
+
+export const pushKeySchema = z.object({ publicKey: z.string() });

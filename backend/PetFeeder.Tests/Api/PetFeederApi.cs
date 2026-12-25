@@ -8,6 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using PetFeeder.Api.Domain.Reminders;
+using PetFeeder.Api.Infrastructure.Push;
 
 namespace PetFeeder.Tests.Api;
 
@@ -17,6 +19,22 @@ public class TestClock : TimeProvider
     public DateTimeOffset? Now { get; set; }
 
     public override DateTimeOffset GetUtcNow() => Now ?? base.GetUtcNow();
+}
+
+/// <summary>Remembers notifications instead of sending them.</summary>
+public class FakePush : IPushSender
+{
+    public string PublicKey => "test-key";
+    public IReadOnlyCollection<string> AllowedHosts => ["push.test"];
+    public List<(string Endpoint, Notification Notification)> Sent { get; } = [];
+    public PushResult Result { get; set; } = PushResult.Sent;
+
+    public Task<PushResult> SendAsync(
+        PushSubscription device, Notification notification, CancellationToken cancellationToken)
+    {
+        Sent.Add((device.Endpoint, notification));
+        return Task.FromResult(Result);
+    }
 }
 
 /// <summary>The real API with its own SQLite file, and tokens signed with a key of the test.</summary>
@@ -31,6 +49,7 @@ public class PetFeederApi : WebApplicationFactory<Program>
     public string PhotoDirectory { get; } = Directory.CreateTempSubdirectory("petfeeder-photos-").FullName;
 
     public TestClock Clock { get; } = new();
+    public FakePush Push { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -40,6 +59,10 @@ public class PetFeederApi : WebApplicationFactory<Program>
         builder.UseSetting("Auth:Issuer", Issuer);
         builder.UseSetting("Auth:Audience", Audience);
         builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock)
+            .AddSingleton<IPushSender>(Push)
+            // A test decides itself when a minute has passed.
+            .Remove(services.Single(s => s.ImplementationType == typeof(ReminderClock))));
+        builder.ConfigureTestServices(services => services
             .PostConfigure<JwtBearerOptions>(
             JwtBearerDefaults.AuthenticationScheme, options =>
             {

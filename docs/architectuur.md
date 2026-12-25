@@ -66,8 +66,9 @@ erDiagram
 | FeedingSchedule | AnimalId, ValidFrom, ValidUntil |
 | FeedingMoment | ScheduleId, DaysOfWeek, TimeOfDay, FoodType, Amount, Unit, Notes, AssignedUserId (optioneel) |
 | Feeding | Id (gemaakt door de app), AnimalId, FeedingMomentId, PlannedDate, Kind (Meal, Snack), FedByUserId, RegisteredByUserId, FedAt, RegisteredAt, Amount, Unit, FoodType, Notes, DeletedAt |
-| ReminderSetting | UserId, AnimalId, Enabled, MinutesBefore, OverdueAfterMinutes |
-| PushSubscription | UserId, Endpoint, sleutels |
+| ReminderSetting | UserId, AnimalId, MinutesBefore, OverdueAfterMinutes. Leeg betekent geen melding; zonder rij gelden 15 en 30 minuten |
+| PushSubscription | Endpoint, UserId, PublicKey, AuthSecret, SavedAt. Hoogstens 10 per gebruiker |
+| SentReminder | UserId, AnimalId, PlannedAt, Kind. Voorkomt dubbele meldingen en verdwijnt na drie dagen |
 
 Bewuste keuzes:
 
@@ -122,7 +123,9 @@ De dag is voltooid als alle momenten van die dag voltooid zijn. 90% en 60 minute
 | `POST /api/invitations/view` | Zien voor welke groep een link is |
 | `POST /api/invitations/accept` | Uitnodiging aannemen |
 | `GET /api/species`, `GET /api/species/{code}` | Diersoorten en hun informatie |
-| `POST, DELETE /api/push-subscriptions` | Pushmeldingen aan of uit op dit toestel |
+| `PUT, DELETE /api/push-subscriptions` | Pushmeldingen aan of uit op dit toestel |
+| `GET /api/push-subscriptions/key` | Publieke sleutel van de server |
+| `POST /api/push-subscriptions/test` | Testmelding sturen |
 
 Fouten komen terug als `ProblemDetails`.
 
@@ -183,7 +186,15 @@ Alleen registreren werkt offline. Dieren en schema's aanpassen kan enkel online.
 
 ## 9. Reminders
 
-Een achtergrondtaak in de API kijkt elke minuut welke reminders nodig zijn en verstuurt Web Push. Is het dier intussen gevoederd, dan vervalt de reminder. Dit vraagt een server die altijd aanstaat, en op iPhone een geïnstalleerde app (iOS 16.4 of nieuwer).
+Een achtergrondtaak in de API kijkt elke minuut welke reminders nodig zijn en verstuurt Web Push. Is het dier intussen gevoederd, dan vervalt de reminder.
+
+- Iedereen kiest per dier zelf: vooraf (standaard 15 minuten) en als er nog niet genoeg gegeven is (standaard na 30 minuten).
+- Is iemand aan de beurt, dan krijgt alleen die persoon de melding vooraf. De melding dat er iets ontbreekt gaat naar iedereen.
+- Een melding die meer dan 15 minuten te laat zou zijn, bijvoorbeeld na een storing, wordt niet meer verstuurd.
+- Uitloggen zet de meldingen op dat toestel uit.
+- De API maakt bij de eerste start een sleutelpaar in `Push:KeyFile`. Neem dat bestand mee in de back-up: zonder dat moet iedereen meldingen opnieuw aanzetten. Zet online `Push:Subject` op een adres waarop de beheerder bereikbaar is.
+
+Dit vraagt een server die altijd aanstaat, en op iPhone een geïnstalleerde app (iOS 16.4 of nieuwer).
 
 ## 10. Extra's in dit voorstel
 

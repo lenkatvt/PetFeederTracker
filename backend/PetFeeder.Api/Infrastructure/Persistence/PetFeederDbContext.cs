@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using PetFeeder.Api.Domain.Animals;
 using PetFeeder.Api.Domain.Feeding;
 using PetFeeder.Api.Domain.Groups;
+using PetFeeder.Api.Domain.Reminders;
 using PetFeeder.Api.Domain.Users;
 
 namespace PetFeeder.Api.Infrastructure.Persistence;
@@ -15,6 +16,9 @@ public class PetFeederDbContext(DbContextOptions<PetFeederDbContext> options) : 
     public DbSet<Animal> Animals => Set<Animal>();
     public DbSet<FeedingSchedule> FeedingSchedules => Set<FeedingSchedule>();
     public DbSet<FeedingRecord> FeedingRecords => Set<FeedingRecord>();
+    public DbSet<ReminderSetting> ReminderSettings => Set<ReminderSetting>();
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<SentReminder> SentReminders => Set<SentReminder>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder conventions)
     {
@@ -27,6 +31,7 @@ public class PetFeederDbContext(DbContextOptions<PetFeederDbContext> options) : 
         conventions.Properties<GroupRole>().HaveConversion<string>().HaveMaxLength(20);
         conventions.Properties<Sex>().HaveConversion<string>().HaveMaxLength(20);
         conventions.Properties<FoodUnit>().HaveConversion<string>().HaveMaxLength(20);
+        conventions.Properties<ReminderKind>().HaveConversion<string>().HaveMaxLength(20);
         conventions.Properties<FeedingKind>().HaveConversion<string>().HaveMaxLength(20);
     }
 
@@ -112,6 +117,29 @@ public class PetFeederDbContext(DbContextOptions<PetFeederDbContext> options) : 
             record.HasOne<UserProfile>().WithMany().HasForeignKey(r => r.FedByUserId).OnDelete(DeleteBehavior.SetNull);
             record.HasOne<UserProfile>().WithMany().HasForeignKey(r => r.RegisteredByUserId).OnDelete(DeleteBehavior.SetNull);
             record.HasIndex(r => new { r.AnimalId, r.FedAt });
+        });
+
+        model.Entity<ReminderSetting>(setting =>
+        {
+            setting.HasKey(s => new { s.UserId, s.AnimalId });
+            setting.HasOne<UserProfile>().WithMany().HasForeignKey(s => s.UserId);
+            setting.HasOne<Animal>().WithMany().HasForeignKey(s => s.AnimalId);
+        });
+
+        model.Entity<PushSubscription>(subscription =>
+        {
+            subscription.HasKey(s => s.Endpoint);
+            subscription.Property(s => s.Endpoint).HasMaxLength(PushSubscription.EndpointMaxLength);
+            subscription.Property(s => s.PublicKey).HasMaxLength(200);
+            subscription.Property(s => s.AuthSecret).HasMaxLength(200);
+            subscription.HasOne<UserProfile>().WithMany().HasForeignKey(s => s.UserId);
+        });
+
+        model.Entity<SentReminder>(sent =>
+        {
+            sent.HasKey(s => new { s.UserId, s.AnimalId, s.PlannedAt, s.Kind });
+            sent.HasOne<UserProfile>().WithMany().HasForeignKey(s => s.UserId);
+            sent.HasOne<Animal>().WithMany().HasForeignKey(s => s.AnimalId);
         });
     }
 

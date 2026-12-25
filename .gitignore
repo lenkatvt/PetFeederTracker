@@ -24,3 +24,6 @@ coverage/
 .vscode/
 *.user
 .DS_Store
+
+# The private key for notifications
+push-keys.json

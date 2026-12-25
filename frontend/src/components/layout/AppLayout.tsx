@@ -1,10 +1,13 @@
 import { House, PawPrint, Settings, Soup, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
+import { useDevice } from "@/hooks/useReminders";
 import { useTranslations } from "@/hooks/useTranslations";
 
 /** The menu is at the bottom on a phone and on the left on a wide screen. */
 export function AppLayout() {
   const t = useTranslations();
+  // On every page, so reminders always go to whoever is logged in on this device.
+  useDevice();
   const items = [
     { to: "/", label: t.nav.home, Icon: House },
     { to: "/animals", label: t.nav.animals, Icon: PawPrint },

@@ -301,6 +301,78 @@ namespace PetFeeder.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("GroupMembership");
                 });
 
+            modelBuilder.Entity("PetFeeder.Api.Domain.Reminders.PushSubscription", b =>
+                {
+                    b.Property<string>("Endpoint")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AuthSecret")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PublicKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Endpoint");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PushSubscriptions");
+                });
+
+            modelBuilder.Entity("PetFeeder.Api.Domain.Reminders.ReminderSetting", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("AnimalId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("MinutesBefore")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("OverdueAfterMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId", "AnimalId");
+
+                    b.HasIndex("AnimalId");
+
+                    b.ToTable("ReminderSettings");
+                });
+
+            modelBuilder.Entity("PetFeeder.Api.Domain.Reminders.SentReminder", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("AnimalId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PlannedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "AnimalId", "PlannedAt", "Kind");
+
+                    b.HasIndex("AnimalId");
+
+                    b.ToTable("SentReminders");
+                });
+
             modelBuilder.Entity("PetFeeder.Api.Domain.Users.UserProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -433,6 +505,45 @@ namespace PetFeeder.Api.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PetFeeder.Api.Domain.Reminders.PushSubscription", b =>
+                {
+                    b.HasOne("PetFeeder.Api.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PetFeeder.Api.Domain.Reminders.ReminderSetting", b =>
+                {
+                    b.HasOne("PetFeeder.Api.Domain.Animals.Animal", null)
+                        .WithMany()
+                        .HasForeignKey("AnimalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PetFeeder.Api.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PetFeeder.Api.Domain.Reminders.SentReminder", b =>
+                {
+                    b.HasOne("PetFeeder.Api.Domain.Animals.Animal", null)
+                        .WithMany()
+                        .HasForeignKey("AnimalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PetFeeder.Api.Domain.Users.UserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

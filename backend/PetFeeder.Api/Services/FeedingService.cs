@@ -32,7 +32,8 @@ public class DoubleFeedingException(SeenFeeding previous, bool momentCompleted)
 
 public class FeedingService(
     AnimalService animals, IAnimalRepository animalRepository, IScheduleRepository schedules,
-    IFeedingRepository feedings, IUserProfileRepository profiles, FeedingRules rules, TimeProvider time)
+    IFeedingRepository feedings, IUserProfileRepository profiles, FeedingDayReader dayReader, FeedingRules rules,
+    TimeProvider time)
 {
     public const int PageSize = 20;
     public const int RecentCount = 5;
@@ -49,7 +50,7 @@ public class FeedingService(
         var visible = await animals.ListAsync(caller, cancellationToken);
         var ids = visible.Select(v => v.Animal.Id).ToList();
         var people = await animalRepository.ListPeopleAsync(ids, cancellationToken);
-        return (await CreateDaysAsync(ids, date, cancellationToken))
+        return (await dayReader.ListAsync(ids, date, cancellationToken))
             .Select(d => new SeenDay(d.Key, d.Value, people[d.Key]))
             .ToList();
     }
@@ -151,7 +152,7 @@ public class FeedingService(
         DayMoment? planned = null;
         if (schedule is not null)
         {
-            var days = await CreateDaysAsync([meal.AnimalId], meal.PlannedDate, cancellationToken);
+            var days = await dayReader.ListAsync([meal.AnimalId], meal.PlannedDate, cancellationToken);
             planned = days[meal.AnimalId].For(schedule.Moments.Single(m => m.Id == meal.FeedingMomentId));
         }
 
@@ -161,34 +162,6 @@ public class FeedingService(
 
         var previous = (await SeeAsync(visible, [found.Previous], cancellationToken)).Single();
         throw new DoubleFeedingException(previous, found.MomentCompleted);
-    }
-
-    private async Task<IReadOnlyDictionary<Guid, FeedingDay>> CreateDaysAsync(
-        IReadOnlyCollection<Guid> animalIds, DateOnly? date, CancellationToken cancellationToken)
-    {
-        var now = Now;
-        var timeZones = await animalRepository.ListTimeZonesAsync(animalIds, cancellationToken);
-        var days = new Dictionary<Guid, FeedingDay>();
-
-        foreach (var group in timeZones.GroupBy(z => z.Value, z => z.Key))
-        {
-            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(group.Key);
-            var day = date ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(now, timeZone));
-            var ids = group.ToList();
-
-            // A day is at most two days wide around its date, whatever the time zone. The day itself picks what applies.
-            var start = day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            var versions = (await schedules.ListBetweenAsync(
-                ids, start.AddDays(-1), start.AddDays(2), cancellationToken)).ToLookup(s => s.AnimalId);
-            var meals = (await feedings.ListPlannedForAsync(ids, day, cancellationToken)).ToLookup(m => m.AnimalId);
-
-            foreach (var id in ids)
-            {
-                days[id] = FeedingDay.Create(day, versions[id].ToList(), meals[id].ToList(), timeZone, rules, now);
-            }
-        }
-
-        return days;
     }
 
     private async Task<TimeZoneInfo> TimeZoneOfAsync(Guid animalId, CancellationToken cancellationToken) =>

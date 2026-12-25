@@ -3,18 +3,21 @@ import { CircleCheck, KeyRound, LogOut, TriangleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { ChoiceField } from "@/components/ChoiceField";
 import { QueryGate } from "@/components/QueryGate";
+import { DeviceCard } from "@/components/reminders/DeviceCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
+import { useTurnOffDevice } from "@/hooks/useReminders";
 import { useTranslations } from "@/hooks/useTranslations";
 import { profileFormSchema, themeSchema, type Profile } from "@/model/schemas";
 
 export function SettingsPage() {
   const t = useTranslations();
   const { changePassword, logout } = useAuth();
+  const turnOffDevice = useTurnOffDevice();
 
   return (
     <>
@@ -22,6 +25,7 @@ export function SettingsPage() {
       <QueryGate query={useProfile()} errorText={t.profileError}>
         {(profile) => <ProfileSettings profile={profile} />}
       </QueryGate>
+      <DeviceCard />
       <Card className="mt-5">
         <CardContent className="flex flex-col gap-4">
           <h2 className="text-xl">{t.settings.account}</h2>
@@ -31,7 +35,12 @@ export function SettingsPage() {
               <KeyRound aria-hidden />
               {t.settings.changePassword}
             </Button>
-            <Button variant="secondary" onClick={logout}>
+            <Button
+              variant="secondary"
+              disabled={turnOffDevice.isPending}
+              // Whoever uses this device next must not see these reminders.
+              onClick={() => turnOffDevice.mutate(undefined, { onSettled: logout })}
+            >
               <LogOut aria-hidden />
               {t.settings.logout}
             </Button>

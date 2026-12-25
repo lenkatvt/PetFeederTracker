@@ -10,5 +10,8 @@ public interface IUserProfileRepository
     Task<IReadOnlyDictionary<Guid, string>> ListNamesAsync(
         IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<Guid, Language>> ListLanguagesAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

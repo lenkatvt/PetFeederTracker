@@ -31,5 +31,10 @@ public class UserProfileRepository(PetFeederDbContext db) : IUserProfileReposito
         await db.UserProfiles.Where(u => userIds.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, Language>> ListLanguagesAsync(
+        IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.UserProfiles.Where(u => userIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.Language, cancellationToken);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
 }
